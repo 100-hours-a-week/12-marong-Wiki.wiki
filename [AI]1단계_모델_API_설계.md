@@ -8,7 +8,7 @@
 
 # 2. API 입/출력 형식 명세서 작성
 ## joy
-** Request
+**** Request ****
 > POST /mbti/update
 ```
 {
@@ -28,7 +28,7 @@
 
 
 
-** Response
+**** Response ****
 > 200
 ```
 {
@@ -55,7 +55,7 @@
     "message" : "internal_server_error",
     "data" : null
 }
-
+```
 
 # 3. 서비스 전체 구조 내 역할·연동 관계 설명 작성
 
