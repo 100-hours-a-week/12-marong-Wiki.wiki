@@ -7,6 +7,55 @@
 
 
 # 2. API 입/출력 형식 명세서 작성
+## joy
+** Request
+> POST /mbti/update
+```
+{
+  "user_id": "user123",
+    "mbti_scores": {"e": 40, "s": 60, "t": 45, "j": 70}, 
+    "hobby": "운동",
+    "user_feed": "친구들이랑 노는게 제일 좋아"
+}
+```
+
+| 필드명                 | 타입 | 필수여부        | 설명          |
+|---------------------------------------------------|------|------------------------------------------|--------|
+| user_id                         | string   | 필수  | 사용자 고유 ID |
+| mbti_scores                | object   | 필수   | MBTI 점수 (0~100, 5단위) |
+| hobby   | string    | 선택   | 사용자 취미 |
+| user_feed             | string    | 필수   | 분석 대상 텍스트 피드 |
+
+
+
+** Response
+> 200
+```
+{
+  "user_id" : "user123",
+  "message" : "update_success",
+  "data" : {
+    "mbti_scores": {"e": 80, "s": 60, "t": 45, "j": 70}, 
+    "hobby": "운동",
+    "user_feed": "친구들이랑 노는게 제일 좋아"
+   }
+}
+```
+> 400
+```
+{
+    "message" : "invalid_request",
+    "data" : null
+}
+```
+
+> 500
+```
+{
+    "message" : "internal_server_error",
+    "data" : null
+}
+
 
 # 3. 서비스 전체 구조 내 역할·연동 관계 설명 작성
 
