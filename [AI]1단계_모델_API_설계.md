@@ -15,7 +15,16 @@
 # 2. API 입/출력 형식 명세서 작성
 ## joy
 **Request**
-> POST /mbti/update
+> Method
+```
+POST /mbti/update
+```
+
+> Headers
+```
+Content-Type: application/json
+```
+> Body
 ```
 {
   "user_id": "user123",
@@ -114,11 +123,18 @@
 
 # 3. 서비스 전체 구조 내 역할·연동 관계 설명 작성
 ## joy
-1. 사용자 입력
-2. FastAPI 서버 (/mbti/update)
-3. LLM (recoilme/recoilme-gemma-2-9B-v0.4)
-4. 응답 파싱 및 점수 조정
-5. 최종 응답 반환 (MBTI 점수)
+
+| 단계 | 구성요소              | 설명 | 
+-----|-----------------------|------|
+| 1 | FastAPI 서버(/mbti/update) | DB로부터 피드와 기존 MBTI 점수를 전달받아 분석 결과를 반환 | 
+| 2 | LLM 모델(google/gemma-3-4b)     |사용자 피드 + 유사 피드를 받아 MBTI 각 축 (E/S/T/J) 의 점수 및 설명을 생성함 | 
+| 3 | FAISS + 임베딩 모델 (sentence-transformers/all-MiniLM-L6-v2)  | 사용자 피드에 가장 유사한 기존 문장 k개를 검색하여 프롬프트 강화용 예시 문장으로 사용  | 
+| 4 | 프롬프트 생성기 | 피드, 유사 예시, 기존 점수를 기반으로 LLM에게 전달할 자연어 프롬프트를 구성  |
+| 5 | LLM 응답 파서 | LLM의 출력으로부터 점수, 변동(상승/하락/유지), 이유를 추출하여 structured 데이터로 변환  |
+| 6 | MBTI 점수 갱신 | 기존 MBTI 점수를 LLM 결과에 따라 조정하고 각 축별 변경사항을 저장  |
+| 7 | 결과 저장 | 최종 결과를 JSON으로 저장 |
+
+
 
 ## aiden
 1. FastAPI 서버 (/recommend/place)
