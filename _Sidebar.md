@@ -1,12 +1,12 @@
 # 📁 Home
 - [Vision](1.Vision)
-- [Roadmap](Roadmap)
-- [Product‐Backlog](Product‐Backlog)
-- [Release‐Planning](Release‐Planning)
-- [Sprint‐Planning](Sprint‐Planning)
-- [Sprint‐Backlog](Sprint‐Backlog)
-- [Review](Review)
-- [Retrospective](Retrospective)
+- [Roadmap](2.Roadmap)
+- [Product‐Backlog](3.Product‐Backlog)
+- [Release‐Planning](4.Release‐Planning)
+- [Sprint‐Planning](5.Sprint‐Planning)
+- [Sprint‐Backlog](6.Sprint‐Backlog)
+- [Review](7.Review)
+- [Retrospective](8.Retrospective)
 
 # 🤖 [AI 개발]
 - [[AI]1단계_모델_API_설계](AI_1단계_모델_API_설계)
