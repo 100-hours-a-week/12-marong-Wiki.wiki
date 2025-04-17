@@ -28,7 +28,7 @@
 
 
 
-** Response **
+**Response**
 > 200
 ```
 {
