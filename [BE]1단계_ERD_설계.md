@@ -59,7 +59,7 @@ Users ↔ Groups | <code>UserGroups</code> | <code>user_id</code>, <code>group_i
 | Users ↔ Missions (by Group) | <code>UserMissions</code> | <code>user_id</code>, <code>mission_id</code>, <code>group_id</code> | 마니또 미션 수행 추적 | <li>하나의 사용자(마니띠)는 여러 미션을 수행할 수 있음.</li> <li>하나의 미션은 여러 사용자에게 할당될 수 있음. |</li>
 </ul>
 
-# 테이블
+# 테이블 설계 논거 및 확장성
 
 ## Users
 
