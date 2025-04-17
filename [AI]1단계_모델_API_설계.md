@@ -66,3 +66,5 @@
 5. 최종 응답 반환 (MBTI 점수)
 
 # 4. API 호출 예시 및 예시 응답 정리
+## joy
+<img width="208" alt="model" src="https://github.com/user-attachments/assets/13719ff8-cd86-46b6-a557-f5062554f013" />
