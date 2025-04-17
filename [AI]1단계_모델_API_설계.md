@@ -58,5 +58,11 @@
 ```
 
 # 3. 서비스 전체 구조 내 역할·연동 관계 설명 작성
+## joy
+1. 사용자 입력
+2. FastAPI 서버 (/mbti/update)
+3. LLM (recoilme/recoilme-gemma-2-9B-v0.4)
+4. 응답 파싱 및 점수 조정
+5. 최종 응답 반환 (MBTI 점수)
 
 # 4. API 호출 예시 및 예시 응답 정리
