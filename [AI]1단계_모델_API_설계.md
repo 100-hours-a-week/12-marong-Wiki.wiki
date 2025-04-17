@@ -67,17 +67,18 @@
 
 # 4. API 호출 예시 및 예시 응답 정리
 ## joy
-test를 위해 
+test를 위해 전부 mbti 4가지 전부 50으로 설정 후 진행
 ```
 {
   "user_id": "user123",
     "mbti_scores": {"e": 50, "s": 50, "t": 50, "j": 50}, 
-    "hobby": "여행",
+    "hobby": "운동",
     "user_feed": "친구들이랑 노는게 제일 좋아"
 }
 ```
 'e 상승, s/t/j 유지' 를 예측
 
 **실제결과**
+
 <img width="208" alt="model" src="https://github.com/user-attachments/assets/13719ff8-cd86-46b6-a557-f5062554f013" />
 
