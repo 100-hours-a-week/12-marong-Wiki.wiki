@@ -8,7 +8,7 @@
 
 # 2. API 입/출력 형식 명세서 작성
 ## joy
-**** Request ****
+**Request**
 > POST /mbti/update
 ```
 {
@@ -28,7 +28,7 @@
 
 
 
-**** Response ****
+** Response **
 > 200
 ```
 {
