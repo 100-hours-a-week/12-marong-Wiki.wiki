@@ -9,7 +9,8 @@ https://www.notion.so/12-ERD-rosy-1d821007086f8098a04fe7f3d150ddf2?pvs=4
 ----
 
 # ERD Cloud
-<img width="1902" alt="image" src="https://github.com/user-attachments/assets/36aa4e5c-7ee4-4cca-b4d0-708a059fd45b" />
+<img width="2013" alt="image" src="https://github.com/user-attachments/assets/b773c8fc-555e-4aaa-a467-4a31725de395" />
+
 
 <h1>ERD 다이어그램 개요</h1>
 
