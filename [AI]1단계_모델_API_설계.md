@@ -1,24 +1,24 @@
 # 1. API 엔드포인트 목록 작성
-## joy
+## 유저행동기반 성향분석
 | method     | 경로             | 설명                               
 |---------------------------------------------------|------|------------------------------------------|
 | POST          | mbti/update                | 사용자 피드 기반으로 MBTI 점수 업데이트       | 
 | GET(예정)      | mbti/history/{user_id}                 | 사용자별 성향 업데이트 히스토리 조회       | 
 
-## aiden
+## 성향기반 장소추천
 | method     | 경로             | 설명                               
 |---------------------------------------------------|------|------------------------------------------|
 | POST          | /recommend/place                | 사용자 및 사용자의 MBTI(추후 좋아하는 음식, 싫어하는 음식 추가 반영 예정) 기반 장소 추천 |
 | GET(예정)          | /recommend/history/{user_id}               | 사용자 장소 추천 히스토리 조회 | 
 
-## jay
+## 성향기반 익명닉네임 생성
 | method     | 경로             | 설명                               
 |---------------------------------------------------|------|------------------------------------------|
 | POST          | mbti/anonymous_name                | 사용자 성향기반 익명 닉네임 생성      | 
 | GET(예정)      | mbti/history/{user_id}                 | 사용자 익명 닉임 업데이트 히스토리 조회       | 
 
 # 2. API 입/출력 형식 명세서 작성
-## joy
+## 유저행동기반 성향분석
 **Request**
 > Method
 ```
@@ -76,7 +76,7 @@ Content-Type: application/json
     "data" : null
 }
 ```
-## aiden
+## 성향기반 장소추천
 **Request**
 > POST /recommend/place
 ```
@@ -127,7 +127,7 @@ Content-Type: application/json
 ```
 
 # 3. 서비스 전체 구조 내 역할·연동 관계 설명 작성
-## joy
+## 유저행동기반 성향분석
 
 | 단계 | 구성요소              | 설명 | 
 -----|-----------------------|------|
@@ -141,7 +141,7 @@ Content-Type: application/json
 
 
 
-## aiden
+## 성향기반 장소추천
 1. FastAPI 서버 (/recommend/place)
 2. LLM (snunlp/KR-SBERT-V40K-klueNLI-augSTS) 기반 리뷰 벡터 임베딩
 3. MBTI 벡터와 식당의 리뷰 벡터 간 평균 유사도 계산
@@ -151,7 +151,7 @@ Content-Type: application/json
 7. 추천된 식당, 카페에 대해 최종 응답 반환 (상호명, 주소, 별점, 사용자 위치 기준 식당 및 카페까지 직선 거리)
 
 # 4. API 호출 예시 및 예시 응답 정리
-## joy
+## 유저행동기반 성향분석
 test를 위해 전부 MBTI 4가지 전부 50으로 설정 후 진행
 ```
 {
@@ -167,7 +167,7 @@ test를 위해 전부 MBTI 4가지 전부 50으로 설정 후 진행
 
 <img width="208" alt="model" src="https://github.com/user-attachments/assets/13719ff8-cd86-46b6-a557-f5062554f013" />
 
-## aiden
+## 성향기반 장소추천
 test를 위해 전부 MBTI 4가지 전부 50으로 설정 후 진행
 ```
 {
