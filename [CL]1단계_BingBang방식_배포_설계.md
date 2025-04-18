@@ -1,229 +1,95 @@
-# 🌩️ Cloud Infrastructure Wiki
+# 📦 Big Bang 수작업 배포 절차 설명서
 
-이 위키는 프로젝트의 클라우드 인프라, CI/CD, IaC, 보안 및 운영 관련 전반적인 내용을 문서화한 곳입니다. 각 세팅은 실제 구성 시 참고할 수 있도록 다이어그램, 도구, 정책 등을 포함하고 있습니다.
+## 📌 개요
 
----
-
-## 📌 01. 아키텍쳐 개요
-
-### 시스템 구성도
-
-- 모놀리식 → 마이크로서비스 전환 고려
-- VPC, 서브넷, NAT, 인터넷 게이트웨이 구성
-- Bastion Host / Load Balancer / DB / Object Storage 등
-
-### 네트워크 구성
-
-- Public / Private Subnet 분리
-- 서브넷 간 라우팅 정책 정의
-- 보안 그룹 / NACL 구성
-
-### 서비스 흐름
-
-1. 사용자가 Load Balancer 접근
-2. 서비스는 컨테이너 내부로 라우팅
-3. 백업드는 RDS 및 외부 API 호출
-4. 결과는 캐시 or 직접 응답
+- **서비스 구성**: React (Vite) 프론트엔드 + Spring Boot 백엔드 + Python 기반 AI 추론 로직 + MySQL DB
+- **인프라 환경**: Google Cloud Platform(GCP) - 단일 VPC 내 단일 Compute Engine 인스턴스 구성
+- **배포 방식**: CI/CD 미사용, 수동 FTP 업로드 및 SSH 접속을 통한 직접 실행 (Big Bang 수작업 방식)
 
 ---
 
-## 📌 02. 환경 구성
+## 🔧 0. 인스턴스 초기 환경 세팅 (최초 1회)
 
-### 환경 구분
+> 신규 인스턴스 생성 후 필수적으로 수행해야 할 기본 환경 설치 및 설정 절차입니다.
 
-| 환경      | 목적         | 특징                     |
-|-----------|--------------|--------------------------|
-| Dev       | 개발용       | 자유로운 실험 가능       |
-| Shared    | 보안 강화   | 외부 접속을 제한한 VPN 기반의 환경         |
-| Prod      | 실제 서비스  | 고가용성, 보안 최우선    |
+```bash
+# 시스템 업데이트
+sudo apt update && sudo apt upgrade -y
 
-### 환경별 리소스 예시
+# Java 설치 (Spring Boot 실행용)
+sudo apt install openjdk-17-jdk -y
 
-- S3 버트: `myapp-dev-*`, `myapp-stg-*`, `myapp-prod-*`
-- EKS 클러스터: `eks-dev`, `eks-stg`, `eks-prod`
-- DB 인스턴스: 스테이직은 RDS 테스트 클래스 사용
+# Python 및 패키지 설치 (AI 추론 로직 실행용)
+sudo apt install python3 python3-pip -y
+pip3 install numpy pandas scikit-learn
 
-### 배포 버전 구성
+# MySQL 설치
+sudo apt install mysql-server -y
 
-| 버전 | 형식 | 기술적 특징 |
-|--------|--------|------------------|
-| V1     | EC2    | 버전 1: EC2 1개를 활용한 빅뱅 배포 |
-| V2     | GCP    | 버전 2: GCP를 활용해 3-Tier 구성 |
-| V3     | EKS    | 버전 3: EKS 가이드와 MSA 환경 구성 |
+# Tomcat 설치
+sudo apt install tomcat9 -y
 
----
+# Nginx 설치 (정적 파일 서빙용)
+sudo apt install nginx -y
 
-## 🚀 03. 배포 전략 및 CI/CD
+# FTP 서버 설치 (파일 업로드용)
+sudo apt install vsftpd -y
 
-### 파이프라인 개요
-
-```
-개발자 → Git Push
-         ↓
- GitHub Actions → 도커 빌드 & 이미지 Push
-         ↓
-     Helm 변경 → GitOps Repo 반영
-         ↓
-       Argo CD 자동 Sync
+# 방화벽 설정 (필요시)
+sudo ufw allow OpenSSH
+sudo ufw allow 21/tcp    # FTP
+sudo ufw allow 80/tcp    # 프론트엔드 접근
+sudo ufw allow 8080/tcp  # 백엔드 API 접근
 ```
 
-### GitHub Actions
+---
 
-- `.github/workflows/CI.yml`
-- 주요 단계: Lint → Test → Build → Push → Notify
+## 🚀 1. 수작업 배포 절차
 
-### Argo CD
-
-- App of Apps 패턴 사용
-- 자동/uc218동 Sync 제어
-- Health Check 기반 롤박
-
-### 배포 전략
-
-- **Staging**: 롤링 배포
-- **Production**: 블루그린 or 카나리
+| 단계 | 작업 내용 | 담당자 | 사용 도구 | 명령어/경로 | 예상 시간 | 다운타임 |
+|------|----------|--------|-----------|-------------|------------|-----------|
+| 1 | 프론트엔드(Vite) 빌드 | 개발자 | 로컬 터미널 | `npm run build` | 1분 | ❌ |
+| 2 | 백엔드(Spring WAR) 빌드 | 개발자 | 로컬 터미널 | `./gradlew build` | 1~2분 | ❌ |
+| 3 | FTP로 파일 업로드 | 개발자 | FileZilla or CLI | WAR → `/opt/tomcat/webapps/`<br>React → `/var/www/html/` | 3분 | ⭕️(프론트 단기 중단 가능) |
+| 4 | 백엔드 서비스 재시작 | 운영 담당자 | SSH | `sudo systemctl restart tomcat` | 10초 | ⭕️(api 단기 중단 가능) |
+| 5 | 프론트엔드 배포 확인 | QA/개발자 | 브라우저 | - | 1분 | ❌ |
+| 6 | AI 추론 파이프라인 테스트 | 개발자 | SSH + Python | `python3 ai_executor.py` | 1분 | ❌ |
+| 7 | API / DB 연동 점검 | 개발자 | Postman or 브라우저 | GET/POST 요청 테스트 | 2분 | ❌ |
+| 8 | 로그 점검 및 마무리 | 운영 담당자 | SSH | `tail -f /var/log/nginx/access.log`<br>`tail -f /var/log/tomcat9/catalina.out` | 2분 | ❌ |
 
 ---
 
-## 📦 04. Docker 및 컨테이너 관리
+## ✅ 배포 체크리스트
 
-### Dockerfile 표준
-
-- 머티 스테이지 빌드
-- 취약점 스캔: Trivy, Grype
-
-### 이미지 관리
-
-- 레지스트리: AWS ECR or GitHub Packages
-- 태깅 정책: `latest`, `dev-<hash>`, `release-<ver>`
-
-### 실행환경
-
-- EKS + Helm + ArgoCD 연동
-- 리소스 제한: CPU/Memory 설정 명확히
+- [ ] React build 수행 완료 (`vite`)
+- [ ] Spring Boot WAR 파일 빌드 완료
+- [ ] FTP를 통한 파일 업로드 완료
+- [ ] Tomcat 재시작 수행
+- [ ] Nginx 정적 파일 배포 확인
+- [ ] AI 추론 로직 정상 작동 확인
+- [ ] DB 저장 및 API 응답 정상 확인
+- [ ] 주요 로그에 에러 없음
 
 ---
 
-## 🧑🏻‍💻 05. IaC 및 Terraform
+## ⚠️ 수작업 배포의 한계
 
-### 디렉토리 구조 예시
+| 항목 | 내용 |
+|------|------|
+| 사람 의존도 | 수작업으로 인한 실수 발생 가능 (예: 잘못된 파일 덮어쓰기) |
+| 다운타임 | 백엔드 서비스 재시작 시 수초간 서비스 불가 |
+| 확장성 부족 | 다중 인스턴스, 무중단 배포 등 확장 고려 어려움 |
+| 테스트 체계 부재 | 자동화된 배포 전 테스트 누락 우려 |
+| 운영 부담 | 개발자/운영자가 직접 서버에 접근해야 함 |
 
-```
-terraform/
-├── modules/
-│   ├── vpc/
-│   └── eks/
-├── environments/
-│   ├── dev/
-│   └── prod/
-└── backend.tf
-```
-
-### 모듈화 전략
-
-- 재사용 가능한 공통 모듈 구성
-- `locals` / `outputs` 활용
-
-### 상태 관리
-
-- 원격 backend: S3 + DynamoDB
-- 환경별 workspace 사용
+> ✅ 현재 서비스는 **사용자 규모가 작고, 일일 배포 빈도도 1회 미만**이므로 수작업 방식이 현실적으로 가능하지만, 추후 자동화가 필요합니다.
 
 ---
 
-## 🔭 06. 모니터링 및 관찰성
+## 📈 추후 개선 제안 (참고)
 
-### 주요 도구
-
-| 목적        | 도구              |
-|-------------|-------------------|
-| Metrics     | Prometheus, CloudWatch |
-| Logs        | Loki, EFK stack   |
-| Tracing     | Tempo, Jaeger     |
-
-### 알림 시스템
-
-- Slack 연동
-- AlertManager 룸 정의
-
----
-
-## 🔐 07. 보안 설계
-
-### IAM 정책
-
-- 최소 권한 원칙 (Least Privilege)
-- Role 기반 가입 제어 (RBAC)
-
-### Secrets 관리
-
-- AWS Secrets Manager or SOPS
-- GitHub Actions에 Mask 처리
-
-### 네트워크 보안
-
-- 보안 그룹 제한
-- DB 접근은 Bastion Host 통해서만
-
----
-
-## 🚨 08. 재해 복구 및 백업
-
-### 복구 전략
-
-- RTO: 1시간 내
-- RPO: 5분 내
-
-### 백업 구성
-
-- RDS 자동 백업
-- S3 버전 관리 + 수명 주기 정책
-- Terraform 상태파일 주기적 백업
-
-### 시나리오 예시
-
-- DB 장애 → 스냅샷 복원 후 재연결
-- 리전 장애 → DR 리전에 템플릿 기반 재구성
-
----
-
-## 🛠️ 09. 운영 가이드
-
-### 새로운 서비스 배포
-
-1. GitHub PR 생성
-2. 리뷰 및 머지
-3. CI → CD 파이프라인 자동 실행
-
-### 인프라 변경 절차
-
-- Terraform 변경 PR → `plan` 결과 확인 → 머지 후 `apply`
-
-### 장애 대응
-
-- Prometheus Alert → Slack
-- `kubectl logs` + `describe`로 1차 확인
-- 필요 시 롤백
-
----
-
-## 🪰 10. 사용 도구 및 버전
-
-| 도구         | 버전      | 설명                          |
-|--------------|-----------|-------------------------------|
-| Terraform    | 1.6.x     | IaC 구성                      |
-| Helm         | 3.x       | Kubernetes 패키지닝             |
-| Argo CD      | 2.x       | GitOps CD                     |
-| GitHub Actions | 최신     | CI / 리리스 자동화           |
-| Prometheus   | 2.x       | 모니터링 시스템               |
-| Grafana      | 9.x       | 시각화 데시보드               |
-| Trivy        | 최신      | 컨테이너 이미지 보안 스캔    |
-
----
-
-## 📌 참고 링크
-
-- [Argo CD 공식 문서](https://argo-cd.readthedocs.io/)
-- [Terraform Best Practice](https://developer.hashicorp.com/terraform)
-- [GitHub Actions 문서](https://docs.github.com/actions)
+- GitHub Actions, GitLab CI 등을 통한 CI/CD 도입
+- Nginx reverse proxy 구조 정비 및 Docker 컨테이너화
+- Python AI 추론 서버 분리 (Flask/FastAPI로 API화)
+- 무중단 배포를 위한 롤링 업데이트 도입
 
