@@ -19,9 +19,33 @@
 - [3단계_상세과제]([BE]3단계_상세과제)
 
 # ☁ [클라우드 CL]
+
+<details>
+<summary><b>Version 1</b></summary>
+
 - [1단계_BigBang방식_배포_설계]([CL]1단계_BingBang방식_배포_설계)
 - [2단계_상세과제]([CL]2단계_상세과제)
 - [3단계_상세과제]([CL]3단계_상세과제)
+
+</details>
+
+<details>
+<summary><b>Version 2</b></summary>
+
+- [1단계_BigBang방식_배포_설계]([CL]1단계_BingBang방식_배포_설계)
+- [2단계_상세과제]([CL]2단계_상세과제)
+- [3단계_상세과제]([CL]3단계_상세과제)
+
+</details>
+
+<details>
+<summary><b>Version 3</b></summary>
+
+- [1단계_BigBang방식_배포_설계]([CL]1단계_BingBang방식_배포_설계)
+- [2단계_상세과제]([CL]2단계_상세과제)
+- [3단계_상세과제]([CL]3단계_상세과제)
+
+</details>
 
 # 📚 Wiki 문서
 - [AI_WIKI](AI_WIKI)
