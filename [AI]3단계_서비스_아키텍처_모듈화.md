@@ -24,7 +24,7 @@
 
 1. Google Maps API Key를 `.env`에서 로드
 2. 내부 변수:
-   - `model`, `embedding_model`, `mbti_vector`, `query`, `latitude`, `longitude`, `max_distance`, `기간`
+   - `model`, `embedding_model`, `mbti_vector`, `query`, `latitude`, `longitude`, `max_distance`, `cutoff_days`
 
 3. 모듈 활용:
    - `ExtractMBTIKeywords`: 사용자 MBTI 벡터 → 문장 생성
