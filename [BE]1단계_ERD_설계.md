@@ -1,14 +1,13 @@
-# ERD Cloud
-https://www.erdcloud.com/d/G9d349Btr5skR7RRt
-
-----
-
-# 노션 - 테이블 정의서 및 설계 근거
+# Notion - 테이블 정의서 및 설계 근거
 https://www.notion.so/12-ERD-rosy-1d821007086f8098a04fe7f3d150ddf2?pvs=4
 
 ----
 
 # ERD Cloud
+https://www.erdcloud.com/d/G9d349Btr5skR7RRt
+
+<br>
+
 <img width="2013" alt="image" src="https://github.com/user-attachments/assets/b773c8fc-555e-4aaa-a467-4a31725de395" />
 
 
