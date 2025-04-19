@@ -64,6 +64,14 @@
 - `Linear → ReLU → Dropout → Linear → ReLU → Dropout → Linear`
 3. PyTorch 기반 모델이며, `.pt` 파일로부터 가중치 로딩
 ---
+
+## 3. 모듈 간 인터페이스 설계 (API 명세, 데이터 포맷, 통신 방식 등)
+### API 명세 (FastAPI 기준)
+
+| Method | Endpoint            | Description           |
+|--------|---------------------|-----------------------|
+| POST   | `/recommend/place`  | 사용자에게 장소 추천 |
+
 ###  예시 JSON (POST /recommend/place)
 ```json
 {
@@ -73,26 +81,6 @@
 "latitude": 37.401115170038,
 "longitude": 127.10625450375,
 "max_distance": 1000
-}
-```
-
-## 3. 모듈 간 인터페이스 설계 (API 명세, 데이터 포맷, 통신 방식 등)
-### API 명세 (FastAPI 기준)
-
-| Method | Endpoint            | Description           |
-|--------|---------------------|-----------------------|
-| POST   | `/recommend/place`  | 사용자에게 장소 추천 |
-
-### 입력 데이터 포맷 (JSON, POST)
-
-```json
-{
-  "user_id": "KIMSS",
-  "mbti_vector": [0.5, 0.5, 0.5, 0.5],
-  "category": "한식",
-  "latitude": 37.401115170038,
-  "longitude": 127.10625450375,
-  "max_distance": 1000
 }
 ```
 ### 테스트 실행 결과
