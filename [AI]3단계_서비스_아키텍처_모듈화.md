@@ -4,21 +4,75 @@
 
 ## 2. 각 모듈의 책임(domain) 및 기능 설명
 
-### location.py (MVP: 장소 추천 메인 파일)
+### `location.py` (MVP: 장소 추천 메인 API)
 
-1. **POST 방식**을 통해 아래 변수들을 입력받음:
-   - `user_id`, `mbti_vector`, `category`, `latitude`, `longitude`, `max_distance`
+FastAPI 기반으로 구성된 이 모듈은 사용자 성향과 위치 정보를 기반으로  
+맞춤형 장소를 추천하는 주요 API를 제공한다.  
+단독 사용뿐만 아니라 **MCP 기반 LangChain 에이전트 시스템**과도 연동 가능하게 구현되어 있다.
 
-2. **모듈 임포트**
-   - `RecommendPlace` (장소 추천)
-   - `ExtractMBTIKeywords` (MBTI 벡터 → 자연어 변환)
-   - `GetReviewEmbedding` (리뷰 임베딩)
-   - `ComputeSimilarityScore` (사용자 성향 벡터 vs 리뷰 임베딩 유사도 계산)
-   - `Haversine` (위치 거리 계산)
-   - `MBTIProjector` (MBTI 벡터 → 문장 임베딩 공간으로 변환)
+---
 
-3. **추천 결과 반환**
-   - `user_id`, `message`, `data` 형식으로 JSON 응답
+#### 1. 입력 방식 (POST)
+
+**엔드포인트:** `/recommend/place`  
+**요청 방식:** `POST`
+
+#### 입력 파라미터
+
+| 파라미터명 | 타입 | 설명 |
+|------------|------|------|
+| `user_id` | `str` | 사용자 식별자 |
+| `mbti_vector` | `List[float]` | 4차원 MBTI 성향 벡터 |
+| `category` | `str` | 장소 카테고리 (예: 한식, 카페 등) |
+| `latitude` | `float` | 현재 위도 |
+| `longitude` | `float` | 현재 경도 |
+| `max_distance` | `int` | 검색 반경 (기본값: 1000m)
+
+---
+
+#### 2. 내부 모듈 및 모델 구성
+
+이 API는 다음과 같은 모듈 및 모델 로직을 활용한다:
+
+- **`RecommendPlace`**  
+  최종 추천 결과를 반환하는 메인 클래스
+
+- **`ExtractMBTIKeywords`**  
+  사용자 MBTI 벡터 → 자연어 키워드 생성
+
+- **`GetReviewEmbedding`**  
+  장소 리뷰 텍스트 → 감성 임베딩 벡터화 (SBERT)
+
+- **`ComputeSimilarityScore`**  
+  사용자 성향 임베딩 vs 장소 감성 임베딩 → 유사도 계산
+
+- **`Haversine`**  
+  위도/경도 기반 거리 계산
+
+- **`MBTIProjector`**  
+  4D MBTI 벡터를 SBERT 문장 임베딩 공간으로 투영하는 PyTorch 모델
+
+---
+
+#### 3. 결과 반환
+
+**응답 형식: JSON**
+
+```json
+{
+  "user_id": "kimss",
+  "message": "recommend_success",
+  "data": [
+    {
+      "name": "원조부안집",
+      "address": "경기도 성남시 분당구 삼평동",
+      "rating": 4.3,
+      "distance": 123.1
+    },
+    ...
+  ]
+}
+```
 ---
 ### RecommendPlace.py (MVP: 장소 추천 모듈)
 
