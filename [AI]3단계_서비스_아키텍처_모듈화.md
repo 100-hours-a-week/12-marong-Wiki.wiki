@@ -4,13 +4,11 @@
 
 ## 2. 각 모듈의 책임(domain) 및 기능 설명
 
-### `location.py` (MVP: 장소 추천 메인 API)
-
+### location.py (MVP: 장소 추천 메인 API)
+---
 FastAPI 기반으로 구성된 이 모듈은 사용자 성향과 위치 정보를 기반으로  
 맞춤형 장소를 추천하는 주요 API를 제공한다.  
 단독 사용뿐만 아니라 **MCP 기반 LangChain 에이전트 시스템**과도 연동 가능하게 구현되어 있다.
-
----
 
 #### 1. 입력 방식 (POST)
 
@@ -140,9 +138,6 @@ llm = ChatOllama(model="llama3", temperature=0.7)
 response = llm.invoke("MBTI가 0.5,0.5,0.5,0.5인 사람에게 판교역 근처 한식집을 추천해줘")
 print(response)
 ```
-
-이 구조는 LangChain Agent 없이도 **로컬 LLM을 직접 활용**할 수 있는 방식이며,  
-장소 추천 API 내부에서 자연스럽게 연동될 수 있음
 ---
 
 #### MCP 구조의 장점
