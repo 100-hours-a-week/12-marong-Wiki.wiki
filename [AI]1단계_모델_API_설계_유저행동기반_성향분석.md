@@ -1,99 +1,208 @@
 # 1. API 엔드포인트 목록 작성
-## 유저행동기반 성향분석
-| method     | 경로             | 설명                               
-|---------------------------------------------------|------|------------------------------------------|
-| POST          | mbti/update                | 사용자 피드 기반으로 MBTI 점수 업데이트       | 
-| GET(예정)      | mbti/history/{user_id}                 | 사용자별 성향 업데이트 히스토리 조회       | 
+
+| 분류 | HTTP Method | Endpoint | 설명 |
+|------|-------------|----------|------|
+| 초기 유저 등록 | `POST` | `/ai/user/initialize` | 회원가입 직후 사용자 정보 전체 저장 |
+| 기존 유저 분석 요청 | `GET` | `/ai/user/context/{user_id}` | 기존 유저의 MBTI, 취미, 피드 통합 정보 조회 |
+| 분석 결과 저장 | `POST` | `/ai/user/update` | MBTI 및 취미 업데이트 결과 저장 |
 
 
 # 2. API 입/출력 형식 명세서 작성
-## 유저행동기반 성향분석
-**Request**
-> Method
-```
-POST /mbti/update
-```
 
-> Headers
-```
-Content-Type: application/json
-```
-> Body
-```
+### 2-1. `POST /ai/user/initialize`
+
+> 사용자 정보 전체를 받아 AI DB에 저장
+
+#### Request Body
+```json
 {
-  "user_id": "user123",
-    "mbti_scores": {"e": 40, "s": 60, "t": 45, "j": 70}, 
-    "hobby": "운동",
-    "user_feed": "친구들이랑 노는게 제일 좋아"
+  "user_id": 12345,
+  "ei_score": 40,
+  "sn_score": 60,
+  "tf_score": 55,
+  "jp_score": 45,
+  "hobby": ["독서", "게임", "요리"],
+  "posts": [
+    { "content": "마니또랑 산책하며 기분이 좋아졌어요." }
+  ]
 }
 ```
 
-| 필드명                 | 타입 | 필수여부        | 설명          |
-|---------------------------------------------------|------|------------------------------------------|--------|
-| user_id                         | string   | 필수  | 사용자 고유 ID |
-| mbti_scores                | object   | 필수   | MBTI 점수 (0~100, 5단위, value는 정수형) |
-| hobby   | string    | 선택   | 사용자 취미 |
-| user_feed             | string    | 필수   | 분석 대상 텍스트 피드 |
-
-
-
-**Response**
-> 200
-```
+#### Response
+```json
 {
-  "user_id" : "user123",
-  "message" : "update_success",
-  "data" : {
-    "mbti_scores": {"e": 80, "s": 60, "t": 45, "j": 70}, 
-    "hobby": "운동",
-    "user_feed": "친구들이랑 노는게 제일 좋아"
-   }
-}
-```
-> 400
-```
-{
-    "message" : "invalid_request",
-    "data" : null
+  "message": "User initialized successfully"
 }
 ```
 
-> 500
-```
+### 2-2. `GET /ai/user/context/{user_id}`
+
+> AI DB + BE API 조합으로 유저 성향 & 피드 통합 데이터 반환
+
+#### Response
+```json
 {
-    "message" : "internal_server_error",
-    "data" : null
+  "message": "success",
+  "data": {
+    "user_id": 12345,
+    "ei_score": 40,
+    "sn_score": 60,
+    "tf_score": 55,
+    "jp_score": 45,
+    "hobby": ["독서", "게임"],
+    "posts": [
+      { "content": "마니또가 준 간식으로 하루가 기분 좋아졌어요 🍪" },
+    ]
+  }
 }
 ```
+
+### 2-3. `POST /ai/user/update`
+
+> 분석 결과를 AI DB에 저장
+
+#### Request Body
+```json
+{
+  "user_id": 12345,
+  "ei_score": 45,
+  "sn_score": 65,
+  "tf_score": 50,
+  "jp_score": 40,
+  "hobby": ["산책", "글쓰기"]
+}
+```
+
+#### Response
+
+```json
+{
+  "message": "User data updated successfully"
+}
+```
+
 
 # 3. 서비스 전체 구조 내 역할·연동 관계 설명 작성
-## 유저행동기반 성향분석
 
-| 단계 | 구성요소              | 설명 | 
------|-----------------------|------|
-| 1 | FastAPI 서버(/mbti/update) | DB로부터 피드와 기존 MBTI 점수를 전달받아 분석 결과를 반환 | 
-| 2 | LLM 모델(google/gemma-3-4b)     |사용자 피드 + 유사 피드를 받아 MBTI 각 축 (E/S/T/J) 의 점수 및 설명을 생성함 | 
-| 3 | FAISS + 임베딩 모델 (sentence-transformers/all-MiniLM-L6-v2)  | 사용자 피드에 가장 유사한 기존 문장 k개를 검색하여 프롬프트 강화용 예시 문장으로 사용  | 
-| 4 | 프롬프트 생성기 | 피드, 유사 예시, 기존 점수를 기반으로 LLM에게 전달할 자연어 프롬프트를 구성  |
-| 5 | LLM 응답 파서 | LLM의 출력으로부터 점수, 변동(상승/하락/유지), 이유를 추출하여 structured 데이터로 변환  |
-| 6 | MBTI 점수 갱신 | 기존 MBTI 점수를 LLM 결과에 따라 조정하고 각 축별 변경사항을 저장  |
-| 7 | 결과 저장 | 최종 결과를 JSON으로 저장 |
+#### 주요 구성요소
+| 구성요소              | 설명 | 
+|-----------------------|------|
+| BE 서버 | 회원가입 및 피드 작성 등 사용자 행동 처리, content(피드) 제공 | 
+| AI 서버 | 사용자 성향 분석, MBTI/취미 관ㄹ, AI 모델 연결 | 
+| AI DB | 사용자 MBTI 점수 및 취미 저장 | 
+| BE DB | 사용자 피드(content) 저장 |
+
+
+#### 데이터 흐름
+1. 초기 유저 등록
+- BE -> `POST /ai/user/initialize`
+- AI 서버는 받은 정보를 AI DB에 저장
+
+2. 기존 유저 분석 요청
+- AI 서버가 BE API 호출하여 content 가져옴
+- 동시에 AI DB 에서 MBTI/취미 조회
+- 통합 응답 조립 후 반환
+
+3. 성향 분석 결과 저장
+- AI 서버/AI DB에 분석 결과 저장 (`POST /ai/user/initialize`)
 
 
 
 # 4. API 호출 예시 및 예시 응답 정리
-## 유저행동기반 성향분석
-test를 위해 전부 MBTI 4가지 전부 50으로 설정 후 진행
+
+### 초기 유저 등록
+> Request
+```
+POST /ai/user/initialize
+Content-Type: application/json
+```
+
 ```
 {
-  "user_id": "user123",
-    "mbti_scores": {"e": 50, "s": 50, "t": 50, "j": 50}, 
-    "hobby": "운동",
-    "user_feed": "친구들이랑 노는게 제일 좋아"
+  "message": "success",
+  "data": {
+    "user_id": 123,
+    "ei_score": 50,
+    "sn_score": 50,
+    "tf_score": 50,
+    "jp_score": 50,
+    "hobby": ["운동"],
+    "posts": [
+      { "content": "나는 친구들이랑 노는게 제일 재밌어" }
+    ]
+  }
+}
+
+```
+
+> Response
+
+```
+{
+  "message": "User data updated successfully"
+}
+
+```
+
+
+### 기존 유저 성향 조회
+> Request
+```
+GET /ai/user/context/123
+```
+
+```
+{
+  "message": "success",
+  "data": {
+    "user_id": 123,
+    "ei_score": 50,
+    "sn_score": 50,
+    "tf_score": 50,
+    "jp_score": 50,
+    "hobby": ["운동"],
+    "posts": [
+      { "content": "나는 친구들이랑 노는게 제일 재밌어" }
+    ]
+  }
+}
+
+```
+
+
+### 분석 결과 저장
+> Request
+```
+POST /ai/user/update
+Content-Type: application/json
+```
+
+```
+{
+  "user_id": 123,
+  "ei_score": 40,
+  "sn_score": 60,
+  "tf_score": 65,
+  "jp_score": 45,
+  "hobby": ["영화 감상", "마라톤"]
 }
 ```
-'e 상승, s/t/j 유지' 를 예측
+
+> Response
+
+```
+{
+  "message": "User data updated successfully"
+}
+
+```
+
+
+
 
 **실제결과**
+test를 위해 전부 MBTI 4가지 전부 50으로 설정 후 진행
+{ "content": "나는 친구들이랑 노는게 제일 재밌어" }
+'e 상승, s/t/j 유지' 를 예측
 
 <img width="208" alt="model" src="https://github.com/user-attachments/assets/13719ff8-cd86-46b6-a557-f5062554f013" />
