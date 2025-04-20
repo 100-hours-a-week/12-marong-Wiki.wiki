@@ -77,7 +77,7 @@ FastAPI 기반으로 구성된 이 모듈은 사용자 성향과 위치 정보�
 #### 4. MCP 기반 LangChain 연동 지원
 
 `location.py`는 단순 REST API로 사용할 수 있을 뿐만 아니라,  
-**LangChain Agent가 사용하는 MCP (Model Context Protocol)** 형식으로도 연동 가능하다.  
+**LangChain Agent가 사용하는 MCP (Model Context Protocol)** 형식으로도 연동 가능<br>
 이를 통해 사용자 자연어 입력을 바탕으로 LangChain이 추천 Tool을 호출하고,  
 해당 결과를 기반으로 최종 응답을 생성할 수 있음
 
@@ -129,7 +129,7 @@ FastAPI 단독 구현이 더 유연함
 
 #### Ollama 직접 호출 예시 (장소 추천 API)
 
-FastAPI MCP Tool 내부에서 LangChain Agent 없이도 Ollama 로컬 모델을 직접 사용할 수 있음
+#### FastAPI MCP Tool 내부에서 LangChain Agent 없이도 Ollama 로컬 모델을 직접 사용할 수 있음
 
 예시 구조:
 ```python
@@ -154,6 +154,30 @@ print(response)
 
 > 이 MCP 연동 구조는 향후 추천 서비스 고도화 및 다중 도구 기반 에이전트 설계에 기반이 될 수 있으며,  
 > FastAPI MCP 서버는 LangChain 에이전트의 Tool 호출을 빠르고 가볍게 처리하는 역할을 함
+---
+#### 현 시점에서는 장소 추천 서비스에서는 MCP 구조는 불필요: 장소 추천 MVP Model에서 MCP 구조는 상기 내용처럼 추후 서비스의 정교한 설계를 위해서 고려할만한 요소이지만 현 단계에서는 불필요하며 오히려 MCP 구조를 통해 추천이 진행되는 경우 LLM 추론 시간이 불필요하게 추가됨
+
+#### 1. 단일 기능 중심의 구조
+
+- 장소 추천 기능 하나만을 수행하므로, LangChain Agent가 여러 Tool 중 선택할 필요가 없음
+- LLM이 Tool을 골라주는 역할 자체가 필요하지 않음
+
+> MCP는 "Tool 선택이 필요한 멀티툴 에이전트" 환경에 적합하지만,  
+> 충구의 서비스는 **단일 기능**에 특화되어 있어 **과도한 구조**가 될 수 있음
+
+---
+
+#### 2. FastAPI 기반 REST 구조만으로 충분
+
+- `/recommend/place` API는 RESTful 설계로 직관적이고,
+- 외부에서 직접 JSON 요청을 보내도 깔끔하게 작동
+- 내부에서 직접 함수 호출도 가능하여 **빠르고 관리가 쉬움**
+
+---
+#### 3. LLM 없이도 기능 처리에 문제가 없음
+
+- 추천은 단순히 입력값(MBTI, 위치, 카테고리)을 기반으로 계산되며,
+- LangChain Agent나 LLM의 프롬프트 해석이 없어도 충분히 실행 가능
 ---
 ### RecommendPlace.py (MVP: 장소 추천 모듈)
 
