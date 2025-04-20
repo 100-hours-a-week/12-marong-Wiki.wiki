@@ -73,6 +73,87 @@ FastAPI 기반으로 구성된 이 모듈은 사용자 성향과 위치 정보�
   ]
 }
 ```
+
+#### 4. MCP 기반 LangChain 연동 지원
+
+`location.py`는 단순 REST API로 사용할 수 있을 뿐만 아니라,  
+**LangChain Agent가 사용하는 MCP (Model Context Protocol)** 형식으로도 연동 가능하다.  
+이를 통해 사용자 자연어 입력을 바탕으로 LangChain이 추천 Tool을 호출하고,  
+해당 결과를 기반으로 최종 응답을 생성할 수 있음
+
+---
+
+#### 연동 예시 흐름
+
+1. **사용자 자연어 입력**
+   ```
+   MBTI가 0.4,0.6,0.3,0.7이고 판교역 근처 한식집 추천해줘
+   ```
+
+2. **LangChain Agent가 프롬프트 해석 → Tool 선택**
+   ```
+   Action: call_recommend_place
+   ```
+
+3. **Action Input (JSON)**
+   ```json
+   {
+     "user_id": "kimss",
+     "mbti_vector": [0.4, 0.6, 0.3, 0.7],
+     "category": "한식",
+     "latitude": 37.4011,
+     "longitude": 127.1062
+   }
+   ```
+
+4. **Agent가 MCP Tool 서버의 `/recommend/place` 호출**
+   - FastAPI 기반 서버에서 이 요청을 받아 실제 추천 로직 수행
+
+5. **결과 응답 (추천 결과 → Agent)**
+   - Agent가 추천 결과를 Observation으로 받고, 자연어로 정리
+   - 최종 사용자에게 대화형 추천 응답 출력
+
+---
+#### FastAPI vs dolphin-mcp (요약)
+
+`dolphin-mcp`는 MCP 표준 구조를 쉽게 구현할 수 있게 도와주는 프레임워크지만,  
+내부적으로는 FastAPI를 기반으로 동작하며, 기능 확장성과 속도 측면에서는  
+FastAPI 단독 구현이 더 유연함
+
+**FastAPI의 장점 (간략 요약):**
+- 불필요한 MCP 포맷 파싱 없이 직접 API 호출로 속도 최적화
+- 인증, 캐시, DB 연동 등 다양한 비즈니스 로직과 자연스럽게 통합 가능
+- 구조와 라우팅 설계를 자유롭게 제어 가능
+- LangChain 없이도 단독으로 운영 가능
+---
+
+#### Ollama 직접 호출 예시 (장소 추천 API)
+
+FastAPI MCP Tool 내부에서 LangChain Agent 없이도 Ollama 로컬 모델을 직접 사용할 수 있음
+
+예시 구조:
+```python
+from langchain_community.chat_models import ChatOllama
+
+llm = ChatOllama(model="llama3", temperature=0.7)
+
+response = llm.invoke("MBTI가 0.5,0.5,0.5,0.5인 사람에게 판교역 근처 한식집을 추천해줘")
+print(response)
+```
+
+이 구조는 LangChain Agent 없이도 **로컬 LLM을 직접 활용**할 수 있는 방식이며,  
+장소 추천 API 내부에서 자연스럽게 연동될 수 있음
+---
+
+#### MCP 구조의 장점
+
+- 다양한 LLM Agent (LangChain, Firebase Genkit 등)과 연동 가능
+- 자연어 명령으로 Tool 선택 및 호출 가능
+- Tool만 정의하면 대화형 에이전트가 유연하게 추천 기능을 사용할 수 있음
+- 추후 마니또 미션 추천, 취향 기반 대화형 상호작용으로 확장 가능
+
+> 이 MCP 연동 구조는 향후 추천 서비스 고도화 및 다중 도구 기반 에이전트 설계에 기반이 될 수 있으며,  
+> FastAPI MCP 서버는 LangChain 에이전트의 Tool 호출을 빠르고 가볍게 처리하는 역할을 함
 ---
 ### RecommendPlace.py (MVP: 장소 추천 모듈)
 
