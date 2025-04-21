@@ -54,24 +54,27 @@ sudo ufw allow 8080/tcp  # 백엔드 API 접근
 
 ---
 
-## 🚀 2. 수작업 배포 절차 (정정 및 백업 추가)
+## 🚀 2. 수작업 배포 절차
 
 | 단계 | 작업 내용 | 사용 도구 | 명령어/경로 | 다운타임 |
 |------|-----------|------------|--------------|-----------|
 | 0 | 기존 프론트/백엔드 백업 | SSH | `cp -r /var/www/html /var/www/html_backup_$(date +%Y%m%d_%H%M)`<br>`cp /opt/tomcat/webapps/ /opt/tomcat/backup_$(date +%Y%m%d_%H%M)` | ❌ |
-| 1 | 프론트엔드(Vite) 빌드 | 로컬 터미널 | `npm run build` | ❌ |
-| 2 | 백엔드(Spring WAR) 빌드 | 로컬 터미널 | `./gradlew build` | ❌ |
-| 3 | SFTP로 파일 업로드 | CLI | WAR → `/opt/tomcat/webapps/`<br>React → `/var/www/html/` | ⭕️ (프론트 단기 중단 가능) |
-| 4 | 백엔드 서비스 재시작 | SSH | `sudo systemctl restart tomcat` | ⭕️ (API 단기 중단 가능) |
-| 5 | 프론트엔드 배포 확인 | 브라우저 | - | ❌ |
-| 6 | AI 추론 파이프라인 테스트 | SSH + Python | `python3 ai_executor.py` | ❌ |
-| 7 | API / DB 연동 점검 | Postman / 브라우저 | GET/POST 요청 테스트 | ❌ |
-| 8 | 로그 점검 및 마무리 | SSH | `tail -f /var/log/nginx/access.log`<br>`tail -f /var/log/tomcat9/catalina.out` | ❌ |
+| 1 | 점검 페이지 표시 | SSH | `cp /var/www/html/maintenance.html /var/www/html/index.html` | ⭕️ (프론트 단기 중단 안내) |
+| 2 | 프론트엔드(Vite) 빌드 | 로컬 터미널 | `npm run build` | ❌ |
+| 3 | 백엔드(Spring WAR) 빌드 | 로컬 터미널 | `./gradlew build` | ❌ |
+| 4 | SFTP로 파일 업로드 | CLI | WAR → `/opt/tomcat/webapps/`<br>React → `/var/www/html/` | ⭕️ (프론트 단기 중단 가능) |
+| 5 | 백엔드 서비스 재시작 | SSH | `sudo systemctl restart tomcat` | ⭕️ (API 단기 중단 가능) |
+| 6 | 프론트엔드 배포 확인 | 브라우저 | - | ❌ |
+| 7 | AI 추론 파이프라인 테스트 | SSH + Python | `python3 ai_executor.py` | ❌ |
+| 8 | API / DB 연동 점검 | Postman / 브라우저 | GET/POST 요청 테스트 | ❌ |
+| 9 | 로그 점검 및 마무리 | SSH | `tail -f /var/log/nginx/access.log`<br>`tail -f /var/log/tomcat9/catalina.out` | ❌ |
 
+> 📌 본 배포 절차는 **서비스 사용자가 거의 없는 심야 시간대(예: 12:00~12:20)**에 진행됩니다.  
+> 이를 통해 사용자에게 미치는 영향을 최소화하고, 다운타임 발생 시 신속하게 대응할 수 있도록 합니다.
 
 ---
 
-## ✅ 배포 체크리스트 (수작업 Big Bang 배포 기준)
+## ✅ 배포 체크리스트
 
 ### 사전 준비
 
@@ -120,7 +123,7 @@ sudo ufw allow 8080/tcp  # 백엔드 API 접근
 
 ---
 
-## 🔄 수작업 롤백 전략 (에러 발생 시)
+## 🔄 수작업 롤백 전략
 
 배포 중 아래와 같은 문제가 발생하면 **백업 파일을 기반으로 즉시 롤백**합니다:
 
@@ -154,8 +157,6 @@ sudo systemctl restart tomcat
 ## 🛠️ 3. 도입 배경 및 한계 분석
 
 ### ✅ 도입 배경: 왜 수작업 Big Bang 배포를 선택했는가?
-
-이번 프로젝트는 ‘마니또 커뮤니티 서비스’의 MVP(Minimum Viable Product) 버전을 초기 출시하는 단계로, 다음과 같은 환경적 판단에 따라 **수작업 Big Bang 배포 방식을 전략적으로 선택**하였습니다.
 
 1. **MVP 중심의 단기 배포 전략**
    - 현재는 마니또 서비스의 초기 사용자 확보 및 시장 반응 확인이 목표이므로, **복잡한 자동화 파이프라인 없이 빠르게 배포**하는 것이 더 중요했습니다.
