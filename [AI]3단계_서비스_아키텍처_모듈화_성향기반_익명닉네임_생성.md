@@ -7,24 +7,69 @@
 
 ---
 
-## 2. 각 모듈의 책임(Domain) 및 기능 설명
-
-| 모듈명 | 주요 역할 및 책임 |
-|--------|------------------|
-| **Frontend (Web/App)** | 사용자가 MBTI 및 취미를 입력할 수 있는 인터페이스 제공 |
-| **Backend Server (FastAPI)** | 입력 검증, 라우팅, API 호출 제어, 응답 처리 |
-| **API Gateway** | 인증, 요청 분산, 내부 모듈과의 보안 연결 |
-| **Input Parsing** | 사용자의 입력(MBTI, 취미 등)을 구조화하여 프롬프트 구성에 맞게 정리 |
-| **LangChain** | 프롬프트 템플릿 구성, LLM 호출 흐름 제어, RAG/MCP 연결 |
-| **MCP (Model Control Pipeline)** | 요청 특성에 따라 최적의 모델 자동 선택 (예: LLaMA 2 3B, Gemma 2B 등) |
-| **RAG (Retrieval-Augmented Generation)** | 유사 사용자 또는 닉네임 데이터를 벡터 검색해 생성 품질 보조 |
-| **LLM Invocation** | 실제 대형 언어 모델 호출로 익명 닉네임 생성 수행 |
-| **Filtering / Deduplication** | 욕설 필터링, 중복 제거, 길이 제한 등 후처리 |
-| **Dataset (Log DB)** | 사용자의 입력 및 결과 기록, 성향 학습용 로그 저장 |
-| **Semantic Similarity** | 사용자 문장을 기반으로 의미적 유사도로 MBTI 자동 추론 수행 |
-| **Processing** | 추론된 MBTI를 LLM 입력용 포맷(ChatML 등)으로 정제 |
+## 2. 각 모듈의 책임(domain) 및 기능 설명
 
 ---
+
+### `nickname.py` (MVP: 익명 닉네임 생성 메인 API)
+
+FastAPI 기반으로 구성된 이 모듈은 사용자의 성향(MBTI) 및 취미 데이터를 기반으로  
+대형 언어 모델(LLM)을 호출하여 **감성적이고 익명성이 있는 닉네임**을 생성합니다.  
+LangChain, RAG, MCP 등 다양한 AI 컴포넌트들과 연결되도록 설계되었습니다.
+
+---
+
+#### 1. 입력 방식 (POST)
+
+- **엔드포인트:** `/ai/nickname/generate`  
+- **요청 방식:** `POST`
+
+##### 입력 파라미터
+
+| 파라미터명 | 타입 | 설명 |
+|------------|------|------|
+| `user_id` | `str` | 사용자 고유 식별자 |
+| `mbti` | `str` | MBTI 유형 (예: INFP, ESTJ) |
+| `hobby` | `str` | 사용자 취미 키워드 (예: 독서, 여행) |
+
+---
+
+#### 2. 내부 모듈 및 모델 구성
+
+이 API는 다음과 같은 서브모듈 및 컴포넌트와 함께 동작합니다:
+
+- **`InputParsing`**  
+  사용자의 MBTI 및 취미 데이터를 템플릿화된 자연어 프롬프트로 구조화
+
+- **`LangChain PromptTemplate`**  
+  닉네임 생성을 위한 감성 프롬프트 구성 (조건: 익명성, 감성 표현, 길이 제한 등)
+
+- **`LLMInvocation`**  
+  LangChain을 통해 LLM을 호출하고, MCP를 기반으로 적절한 모델(Gemma, LLaMA 등)을 선택하여 생성
+
+- **`FilteringModule`**  
+  생성된 닉네임 리스트에서 욕설, 조건 불충족 항목, 중복 결과를 필터링
+
+- **`RAG Retrieval`**  
+  기존 닉네임 DB 또는 유사 사용자 데이터로부터 생성 결과를 보강
+
+- **`MCP (Model Control Pipeline)`**  
+  생성 상황, 입력 조건에 따라 가장 적절한 언어모델을 자동으로 선택
+
+---
+
+#### 3. 출력 결과 예시
+
+```json
+{
+  "user_id": "user123",
+  "nicknames": [
+    "사색하는별빛",
+    "감성탐험가",
+    "책읽는여행자"
+  ]
+}
+```
 
 ## 3. 모듈 간 인터페이스 설계
 
