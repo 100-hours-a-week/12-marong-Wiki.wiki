@@ -1,6 +1,6 @@
 ## 1. 모듈화 적용 후 새롭게 설계된 서비스 아키텍처 다이어그램 작성
 ### 장소 추천 서비스 아키텍처 다이어그램
-<img width="1000" alt="스크린샷 2025-04-19 오전 11 32 27" src="https://github.com/user-attachments/assets/6b5d6cc3-f961-4187-9460-54ddc1465db5" />
+<img width="1000" alt="스크린샷 2025-04-21 오후 2 25 26" src="https://github.com/user-attachments/assets/31b9af90-5148-417e-9fd5-a8ad233e12c2" />
 
 ## 2. 각 모듈의 책임(domain) 및 기능 설명
 
