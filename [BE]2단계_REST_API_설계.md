@@ -1,5 +1,9 @@
-<h1>REST API 설계서</h1>
+# REST API 명세서
+[KTB 12조-마롱 REST API 명세서](https://docs.google.com/spreadsheets/d/1EpjYg_HjxjtsneDOru40NtU0bh3RcQsfywRV66hDpyE/edit?usp=sharing)
 <hr>
+
+<h1>REST API 설계서</h1>
+
 <h2>OAuth 관련 API</h2>
 <p>카카오 OAuth 기반 로그인 및 회원가입 플로우를 위한 API이다. 클라이언트는 카카오에서 발급된 Access Token을 통해 인증하고, 서버는 JWT를 발급하여 이후 인증에 사용한다.</p>
 <h2>✅ 1. 카카오 로그인 리디렉션 URL 요청</h2>
