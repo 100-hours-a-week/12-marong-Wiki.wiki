@@ -1,3 +1,10 @@
+# 📚 목차
+
+- [0. Bing Bang 배포 Architecture Diagram](#0-Bing_Bang_배포_Architecture_Diagram)
+- [1. 인스턴스 초기 환경 세팅](#1-인스턴스_초기_환경_세팅)
+- [2. 수작업 배포 절차](#2-수작업_배포_절차)
+- [3. 도입 배경 및 한계 분석](#3-도입_배경_및_한계_분석)
+
 ## 📌 개요
 
 - **서비스 구성**: React (Vite) 프론트엔드 + Spring Boot 백엔드 + Python 기반 AI 추론 로직 + MySQL DB
