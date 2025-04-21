@@ -61,7 +61,8 @@
 
 # 🧱 3. CI 파이프라인 설계
 ### CI 아키텍처
-![CI drawio](https://github.com/user-attachments/assets/228b98fc-485a-4435-84ec-37f0def405f6)
+![ci drawio (1)](https://github.com/user-attachments/assets/4972aff6-1208-4d81-9f3d-82e9690a56ae)
+
 
 
 ### 트리거 조건
