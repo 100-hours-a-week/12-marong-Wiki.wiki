@@ -2,7 +2,7 @@
 ### 장소 추천 서비스 아키텍처 다이어그램 (MVP Model)
 <img width="1000" alt="스크린샷 2025-04-21 오후 2 25 26" src="https://github.com/user-attachments/assets/31b9af90-5148-417e-9fd5-a8ad233e12c2" />
 
-### Advanced Model(다음 릴리스에 반영할 예정인 모델)
+### Advanced Model(고도화를 목표로 하는 Model)
 <img width="1000" alt="스크린샷 2025-04-21 오후 7 46 10" src="https://github.com/user-attachments/assets/8a54348f-d4c6-4ef7-a203-a9657fdaf010" />
 
 ## 2. 각 모듈의 책임(domain) 및 기능 설명
