@@ -1,5 +1,6 @@
 ## 1. 서비스 아키텍처 다이어그램
-![아키텍처-페이지-3 drawio](https://github.com/user-attachments/assets/c4e4c995-a780-454d-ba00-f96f852cf559)
+![아키텍처-페이지-3 drawio (1)](https://github.com/user-attachments/assets/9d0f307a-7c2c-4b9b-9d36-121631fd63e6)
+
 
 
 ## 2. 각 모듈의 책임(domain) 및 기능 설명
