@@ -1,5 +1,5 @@
 ## 1. 서비스 아키텍처 다이어그램
-![아키텍처-페이지-4 drawio](https://github.com/user-attachments/assets/3a0f2a84-8d0c-4a30-b7ca-8335c46af01e)
+![아키텍처-페이지-4 drawio (1)](https://github.com/user-attachments/assets/71f56ff3-3c28-4c34-99d7-7ac07c1cf22f)
 
 
 
