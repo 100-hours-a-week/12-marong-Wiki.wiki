@@ -1,8 +1,6 @@
 ## TODO(작성하고 항목 삭제 바람)
-- 수동 롤백 전략 추가
 - 다운 타임에 O, X 말고 언제 어떤 방식으로 중단할 것인지(사용자 없는 새벽 시간대 그런식으로) -> 이것도 빅뱅 배포 한계로 적을 수 있을듯 -> 새벽이나 저녁 시간대에 인적 자원 필요
 - 다운 타임에 어느 페이지 보여줄지
-- 배포 체크리스트 구체화(폴더 이름이나 스크립트 내용 체크리스트로 다 확인 가능하게)
 - 한계점 & 도입 배경 구체화(우리만의 이유로)
 
 
@@ -56,31 +54,102 @@ sudo ufw allow 8080/tcp  # 백엔드 API 접근
 
 ---
 
-## 🚀 2. 수작업 배포 절차
+## 🚀 2. 수작업 배포 절차 (정정 및 백업 추가)
 
-| 단계 | 작업 내용 | 담당자 | 사용 도구 | 명령어/경로 | 예상 시간 | 다운타임 |
-|------|----------|--------|-----------|-------------|------------|-----------|
-| 1 | 프론트엔드(Vite) 빌드 | 개발자 | 로컬 터미널 | `npm run build` | 1분 | ❌ |
-| 2 | 백엔드(Spring WAR) 빌드 | 개발자 | 로컬 터미널 | `./gradlew build` | 1~2분 | ❌ |
-| 3 | SFTP로 파일 업로드 | 개발자 | CLI | WAR → `/opt/tomcat/webapps/`<br>React → `/var/www/html/` | 3분 | ⭕️ (프론트 단기 중단 가능) |
-| 4 | 백엔드 서비스 재시작 | 운영 담당자 | SSH | `sudo systemctl restart tomcat` | 10초 | ⭕️ (api 단기 중단 가능) |
-| 5 | 프론트엔드 배포 확인 | 운영 담당자 | 브라우저 | - | 1분 | ❌ |
-| 6 | AI 추론 파이프라인 테스트 | 개발자 | SSH + Python | `python3 ai_executor.py` | 1분 | ❌ |
-| 7 | API / DB 연동 점검 | 개발자 | Postman or 브라우저 | GET/POST 요청 테스트 | 2분 | ❌ |
-| 8 | 로그 점검 및 마무리 | 운영 담당자 | SSH | `tail -f /var/log/nginx/access.log`<br>`tail -f /var/log/tomcat9/catalina.out` | 2분 | ❌ |
+| 단계 | 작업 내용 | 사용 도구 | 명령어/경로 | 다운타임 |
+|------|-----------|------------|--------------|-----------|
+| 0 | 기존 프론트/백엔드 백업 | SSH | `cp -r /var/www/html /var/www/html_backup_$(date +%Y%m%d_%H%M)`<br>`cp /opt/tomcat/webapps/ /opt/tomcat/backup_$(date +%Y%m%d_%H%M)` | ❌ |
+| 1 | 프론트엔드(Vite) 빌드 | 로컬 터미널 | `npm run build` | ❌ |
+| 2 | 백엔드(Spring WAR) 빌드 | 로컬 터미널 | `./gradlew build` | ❌ |
+| 3 | SFTP로 파일 업로드 | CLI | WAR → `/opt/tomcat/webapps/`<br>React → `/var/www/html/` | ⭕️ (프론트 단기 중단 가능) |
+| 4 | 백엔드 서비스 재시작 | SSH | `sudo systemctl restart tomcat` | ⭕️ (API 단기 중단 가능) |
+| 5 | 프론트엔드 배포 확인 | 브라우저 | - | ❌ |
+| 6 | AI 추론 파이프라인 테스트 | SSH + Python | `python3 ai_executor.py` | ❌ |
+| 7 | API / DB 연동 점검 | Postman / 브라우저 | GET/POST 요청 테스트 | ❌ |
+| 8 | 로그 점검 및 마무리 | SSH | `tail -f /var/log/nginx/access.log`<br>`tail -f /var/log/tomcat9/catalina.out` | ❌ |
+
 
 ---
 
-## ✅ 배포 체크리스트
+## ✅ 배포 체크리스트 (수작업 Big Bang 배포 기준)
 
-- [ ] React build 수행 완료 (`vite`)
-- [ ] Spring Boot WAR 파일 빌드 완료
-- [ ] SFTP를 통한 파일 업로드 완료
-- [ ] Tomcat 재시작 수행
-- [ ] Nginx 정적 파일 배포 확인
-- [ ] AI 추론 로직 정상 작동 확인
-- [ ] DB 저장 및 API 응답 정상 확인
-- [ ] 주요 로그에 에러 없음
+### 사전 준비
+
+- [ ] 기존 Nginx 정적 파일 디렉토리 `/var/www/html` 백업 완료
+  - 백업 명: `/var/www/html_backup_YYYYMMDD_HHMM`
+- [ ] 기존 Tomcat WAR 디렉토리 `/opt/tomcat/webapps/` 백업 완료
+  - 백업 명: `/opt/tomcat/backup_YYYYMMDD_HHMM`
+- [ ] 백업 파일 권한 및 저장 경로 확인 완료
+
+---
+
+### 프론트엔드
+
+- [ ] 로컬에서 `npm run build` 수행 완료 (vite 기반)
+- [ ] `dist/` 또는 `build/` 디렉토리 생성 확인
+- [ ] SFTP를 통해 `/var/www/html/`에 파일 정상 업로드
+- [ ] 프론트 페이지 최초 접속 확인 (브라우저 200 응답)
+- [ ] 화면 스타일, JS 동작 등 주요 UI 정상 동작 확인
+
+---
+
+### 백엔드
+
+- [ ] 로컬에서 `./gradlew build` 수행 완료
+- [ ] `build/libs/` 경로에 WAR 파일 생성 확인
+- [ ] SFTP를 통해 `/opt/tomcat/webapps/`에 WAR 파일 업로드
+- [ ] `sudo systemctl restart tomcat` 수행
+- [ ] `ps aux | grep tomcat` 또는 로그 통해 프로세스 재시작 확인
+
+---
+
+### AI 추론 및 API 점검
+
+- [ ] SSH로 접속 후 `python3 ai_executor.py` 실행
+- [ ] 예상 결과가 정상적으로 출력되거나 DB에 저장됨 확인
+- [ ] Postman 또는 브라우저로 API 호출 → 정상 응답 확인
+  - [ ] `/api/user`, `/api/mission`, `/api/recommendation` 등 주요 API 테스트
+
+---
+
+### 로그 및 기타
+
+- [ ] Nginx access log 확인 (`/var/log/nginx/access.log`)
+- [ ] Tomcat catalina log 확인 (`/var/log/tomcat9/catalina.out`)
+- [ ] 에러 또는 경고 로그가 없는지 확인
+
+---
+
+## 🔄 수작업 롤백 전략 (에러 발생 시)
+
+배포 중 아래와 같은 문제가 발생하면 **백업 파일을 기반으로 즉시 롤백**합니다:
+
+### 🔥 롤백 트리거 예시
+- 새 React 화면이 백지/깨짐/404 등 비정상
+- API 호출 시 500 응답 다발 발생
+- Tomcat 기동 실패
+- AI 추론 스크립트 오류 or DB 저장 실패
+
+---
+
+### 롤백 절차
+
+#### 프론트엔드 롤백
+```bash
+sudo rm -rf /var/www/html/*
+sudo cp -r /var/www/html_backup_YYYYMMDD_HHMM/* /var/www/html/
+```
+
+> 브라우저 새로고침으로 정상 로딩 확인
+
+#### 백엔드 롤백
+```bash
+sudo rm -rf /opt/tomcat/webapps/*
+sudo cp -r /opt/tomcat/backup_YYYYMMDD_HHMM/* /opt/tomcat/webapps/
+sudo systemctl restart tomcat
+```
+
+> tail -f /var/log/tomcat9/catalina.out로 복구 상태 확인
 
 ## 🛠️ 3. 도입 배경 및 한계 분석
 
