@@ -1,9 +1,9 @@
 # 📚 목차
 
-- [0. Bing Bang 배포 Architecture Diagram](#0.-Bing-Bang-배포-Architecture-Diagram)
-- [1. 인스턴스 초기 환경 세팅](#1.-인스턴스-초기-환경-세팅)
-- [2. 수작업 배포 절차](#2.-수작업-배포-절차)
-- [3. 도입 배경 및 한계 분석](#3.-도입-배경-및-한계-분석)
+- [0. Bing Bang 배포 Architecture Diagram](#0-Bing-Bang-배포-Architecture-Diagram)
+- [1. 인스턴스 초기 환경 세팅](#1-인스턴스-초기-환경-세팅)
+- [2. 수작업 배포 절차](#2-수작업-배포-절차)
+- [3. 도입 배경 및 한계 분석](#3-도입-배경-및-한계-분석)
 
 ## 📌 개요
 
@@ -13,13 +13,13 @@
 
 ---
 
-## 📈 0. Bing Bang 배포 Architecture Diagram
+## 0. Bing Bang 배포 Architecture Diagram
 
 ![image](https://github.com/user-attachments/assets/9a5a5954-ad46-465c-a4f4-8bf979a97222)
 
 ---
 
-## 🔧 1. 인스턴스 초기 환경 세팅 (최초 1회)
+## 1. 인스턴스 초기 환경 세팅 (최초 1회)
 
 > 신규 인스턴스 생성 후 필수적으로 수행해야 할 기본 환경 설치 및 설정 절차입니다.
 
@@ -55,7 +55,7 @@ sudo ufw allow 8080/tcp  # 백엔드 API 접근
 
 ---
 
-## 🚀 2. 수작업 배포 절차
+## 2. 수작업 배포 절차
 
 | 단계 | 작업 내용 | 사용 도구 | 명령어/경로 | 다운타임 |
 |------|-----------|------------|--------------|-----------|
@@ -155,7 +155,7 @@ sudo systemctl restart tomcat
 
 > tail -f /var/log/tomcat9/catalina.out로 복구 상태 확인
 
-## 🛠️ 3. 도입 배경 및 한계 분석
+## 3. 도입 배경 및 한계 분석
 
 ### ✅ 도입 배경: 왜 수작업 Big Bang 배포를 선택했는가?
 
