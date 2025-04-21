@@ -2,7 +2,8 @@
 
 ## ✅ 전체 시스템 아키텍처
 
-![익명 닉네임 생성 아키텍처](./1d8dca00-4804-4032-98cc-4683c301e406.png)
+![스크린샷 2025-04-21 134322](https://github.com/user-attachments/assets/235bc1b1-4fa2-4347-a693-f2b5c5a558df)
+
 
 ---
 
