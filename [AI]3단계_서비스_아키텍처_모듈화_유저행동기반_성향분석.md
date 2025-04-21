@@ -1,5 +1,5 @@
 ## 1. 서비스 아키텍처 다이어그램
-![아키텍처-페이지-3 drawio (1)](https://github.com/user-attachments/assets/9d0f307a-7c2c-4b9b-9d36-121631fd63e6)
+![아키텍처-페이지-4 drawio](https://github.com/user-attachments/assets/3a0f2a84-8d0c-4a30-b7ca-8335c46af01e)
 
 
 
@@ -8,58 +8,53 @@
 |------|-----------|-----------|
 | BE | 사용자 서비스 통신 | 프론트엔드와 API 통신, 피드 입력 요청 처리 |
 | FastAPI Gateway | 요청 수신 | 요청을 Feed Loader로 전달 |
-| Feed Loader | 입력 처리 | 불용어(stopwords)만 제거 후 그대로 사용 |
-| Embedding Generator | 입력 처리 | user feed 벡터화, MiniLM 모델 사용 |
-| Retriever | 유사 문장 검색 | Chroma 사용하여 유사 피드 검색, MCP 기준 필터링 |
-| PromptTemplate | 프롬프트 구성 | 검색된 문장과 사용자 피드(원문)을 결합, MBTI 성향 업데이트를 위한 입력 구성 |
+| Embedding Module | 문장 임베딩 생성 | MiniLM을 통해 user feed 및 데이터셋 문장을 벡터화 |
+| Vector DB(Chroma) | 사전 벡터 저장소 | Korean-MBTI-Dataset을 벡터로 저장, 유저 정보도 메타데이터로 함께 저장 |
+| Retriever | 유사 문장 검색 | 유저 피드 임베딩 → 벡터 DB → Top-k 검색 결과 반환 |
+| MBTI matching | 검색 결과 정리 | Top-k 문장에 대응되는 mbti 매핑하여 `(문장, mbti)` 생성 |
+| PromptTemplate | LLM 입력 구성 | 유사 피드 + 유사 문장 + 기존 점수 기반 프롬프트 구성 |
 | MBTI Score Loader | 기존 점수 불러오기 | MCP에서 사용자 MBTI 점수를 불러와 LLM 프롬프트에 포함 |
-| LLM Chain | 추론 수행 | LangChain 기반 LLM 실행, 프롬프트를 기반으로 MBTI 성향 예측 |
-| Score Parser | 응답 결과 해석 | LLM 응답으로부터 MBTI 점수 추출 |
-| AI DB | 결과 저장 | 추론 결과를 저장, MCP 갱신에 사용됨 |
-| MCP | 데이터 관리 | MBTI 점수, 취미, 히스토리 저장/조회, Retriever 필터 조건 제공, Score Loader의 기준 데이터 제공, Retriever 필터 조건 제공 |
+| LLM Chain | 점수 추론 | 프롬프트 기반으로 MBTI 점수 및 변화 추론 |
+| Score Parser | 추론 결과 파싱 | LLM 응답으로부터 MBTI 점수 추출 |
+| MCP/DB | 결과 저장 및 유저데이터 저장 | 파싱된 결과를 저장하고, 업데이트된 점수를 유지 |
 
 
 ## 3. 모듈 간 인터페이스 설계 (API 명세, 데이터 포맷, 통신 방식 등)
 
 ### API 명세
-| API | Method |  설명 |
-|----------------|------|--------------|
-| `/api/feed` | POST | 사용자 피드 입력(user_id, feed_text) | 
-| `/mcp/get` | POST | 유저 MBTI 점수 및 취미 조회 | 
-| `/mcp/update` | POST | 새로운 MBTI 점수 반영 | 
-| `/embedding/generate` | POST | 문장 + 유저 정보 -> 임베딩 요청 | 
-| `/chroma/query` | POST | Chroma에서 조건 기반 유사 피드 검색 | 
-| `/llm/generate` | POST | 구성된 프롬프트 기반 응답 생성 | 
-| `/score/parse` | POST | 응답 결과에서 MBTI 점수 추출 | 
-
-### 데이터 포맷 예시
-> `/api/feed` 입력
+> [POST] `/mbti/update`
+#### Request Body:
 ```
 {
-  "user_id": "user123",
-  "feed_text": "요즘 혼자 있는 게 제일 좋아요."
-}
-```
-
-> `mcp/get` 응답
-```
-
-{
+  "user_id": "string",
+  "user_feed": "string",
   "mbti_score": {
-    "ei_score": 35, "sn_score": 50, "tf_score": 65, "jp_score": 60
+    "E": 40, "S": 60, "T": 55, "J": 70
   },
-  "hobby": "혼자 카페가기, 독서"
+  "hobby": ["음악", "영화"]
 }
 ```
 
-> `score/parse` 출력
+#### Response Body:
 ```
 {
-  "mbti_update": {
-    "ei_score": 25
+  "updated_mbti": {
+    "E": 60, "S": 55, "T": 55, "J": 65
   }
 }
 ```
+
+### 모듈 간 통신 포맷
+| A -> B | 데이터 형식 | 내용 |
+|------|-----------|-----------|
+| BE -> FastAPI | JSON | user_id, mbti_score, hobby, user_feed |
+| FastAPI -> Embedding | 문자열 | 전처리된 피드 |
+| Embedding -> Retriever | numpy array | 쿼리 벡터 |
+| Retriever -> Matching | list(str) | Top-k 문장 (ID 기반) |
+| Matching -> PromptTemplate | list(tuple) | (문장, mbti) |
+| PromptTemplate -> LLM | str | 완성된 프롬프트 |
+| LLM -> Score Parser | str | 자연어 응답 |
+| Score Parser -> MCP | dict | {"e": 70, ...} |
 
 ## 4. 모듈화로 기대되는 효과 및 장점 정리
 | 구분 | 기대 효과 |
@@ -71,16 +66,9 @@
 
 
 ## 5. 모듈화된 설계의 서비스 시나리오 적합성 근거 제시
-
-#### 예시1: 일반 사용자 피드 분석
-1. 사용자가 "`마니또와 함께 벚꽃을 보러 가서 좋았어요ㅎㅎ`" 입력
-2. Feed Loader 는 불용어 제거 후 "마니또와 함께 벚꽃을 보러 가서 좋았어요" 로 전달
-3. MCP에서 기존 성향 E=40 -> 외향성 기반 문장만 검색
-4. PromptTemplate: 유사 피드+ 현재 피드 조합
-5. LLMChain -> 추론 결과 E=40
-6. Score Parser -> AI DB + MCP 반영
-
-#### 예시2: 피드에 불용어만 있는 경우
-1. 사용자가 "`ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ`" 입력
-2. LLM 호출 생략
-3. 기존 MBTI 점수 그대로 DB 저장
+| 시나리오 | 적합한 이유 |
+|------|-----------|
+| 실시간 성향 분석 | 사용자 피드 입력 후 빠르게 점수 추론 가능(End-to-End flow 구성) |
+| 축별 성향 판단 | LLM 프롬프트 구조를 통해 E/I, S/N 등 축별 추론 가능 |
+| MBTI 점수 업데이트 관리 | Score Parser 결과 기반 MCP에 정량적 기록 가능 (변동 이력 추적) |
+| 사용자별 성향 트래킹 | 우저 ID 기반으로 결과 누적 가능 |
