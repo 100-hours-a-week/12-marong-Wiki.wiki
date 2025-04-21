@@ -9,7 +9,7 @@
 
 - CD 도구: **GitHub Actions**
 - 배포 방식: SFTP 기반 원격 스크립트 실행
-- 운영 서버: AWS EC2 (Docker 미사용)
+- 운영 서버: GCP Compute Engine (Docker 미사용)
 - 알림 도구: Discord Webhook API
 
 ## CD 도입 배경 및 필요성
