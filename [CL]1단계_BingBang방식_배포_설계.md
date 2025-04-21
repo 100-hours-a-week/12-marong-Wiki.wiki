@@ -1,7 +1,3 @@
-## TODO(작성하고 항목 삭제 바람)
-- 한계점 & 도입 배경 구체화(우리만의 이유로)
-
-
 ## 📌 개요
 
 - **서비스 구성**: React (Vite) 프론트엔드 + Spring Boot 백엔드 + Python 기반 AI 추론 로직 + MySQL DB
