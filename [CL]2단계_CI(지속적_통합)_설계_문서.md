@@ -1,4 +1,11 @@
-# 📌 1. CI 도구 선택 및 도입 배경
+# 📚 목차
+
+- [1. CI 도구 선택 및 도입 배경](#1-CI-도구-선택-및-도입-배경)
+- [2. CI 도입 필요성 및 효과](#2-CI-도입-필요성-및-효과)
+- [3. CI 파이프라인 설계](#3-CI-파이프라인-설계)
+- [4. GitHub Actions 설정 구조 ](#4-GitHub-Actions-설정-구조)
+
+# 1. CI 도구 선택 및 도입 배경
 
 ## 선택 도구: GitHub Actions
 
@@ -42,7 +49,7 @@
 
 ---
 
-# 🎯 2. CI 도입 필요성 및 효과
+# 2. CI 도입 필요성 및 효과
 
 마롱(Marong) 서비스는 프론트엔드, 백엔드, 그리고 AI 로직 등 다양한 기술 스택이 결합된 형태로 병렬 개발이 진행되고 있습니다. 이러한 환경에서는 수작업에 의존한 테스트 방식만으로는 각 영역의 품질을 효율적으로 보장하기 어려운 한계에 직면하게 됩니다.
 
@@ -59,7 +66,7 @@
 
 ---
 
-# 🧱 3. CI 파이프라인 설계
+# 3. CI 파이프라인 설계
 ### CI 아키텍처
 ![ci drawio (1)](https://github.com/user-attachments/assets/4972aff6-1208-4d81-9f3d-82e9690a56ae)
 
@@ -84,7 +91,9 @@
 
 ---
 
-# ⚙️ 4. GitHub Actions 설정 구조 (`.github/workflows/ci.yml`)
+# 4. GitHub Actions 설정 구조 
+
+###(`.github/workflows/ci.yml`)
 
 ```yaml
 name: CI Pipeline
