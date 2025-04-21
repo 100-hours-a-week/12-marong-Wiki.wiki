@@ -1,5 +1,5 @@
 # REST API 명세서
-[KTB 12조-마롱 REST API 명세서](https://docs.google.com/spreadsheets/d/1EpjYg_HjxjtsneDOru40NtU0bh3RcQsfywRV66hDpyE/edit?usp=sharing)
+[KTB 12조-마롱-REST API 명세서](https://docs.google.com/spreadsheets/d/1EpjYg_HjxjtsneDOru40NtU0bh3RcQsfywRV66hDpyE/edit?usp=sharing)
 <hr>
 
 <h1>REST API 설계서</h1>
