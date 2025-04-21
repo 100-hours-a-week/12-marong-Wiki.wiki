@@ -178,7 +178,7 @@ print(response)
 - LangChain Agent나 LLM의 프롬프트 해석이 없어도 충분히 실행 가능
 - 오히려 MCP 구조를 통해 추천이 진행되는 경우 LLM 추론 시간이 불필요하게 추가됨
 ---
-### RecommendPlace.py (MVP: 장소 추천 모듈)
+### RecommendPlace (MVP: 장소 추천 모듈)
 
 1. Google Maps API Key를 `.env`에서 로드
 2. 내부 변수:
@@ -191,23 +191,23 @@ print(response)
    - `Haversine`: 거리 계산
 4. 추천 점수로 장소들을 정렬하여 `recommendations_sorted` 반환
 ---
-### ExtractMBTIKeywords.py (MVP: MBTI 벡터 → 자연어 변환)
+### ExtractMBTIKeywords (MVP: MBTI 벡터 → 자연어 변환)
 1. 4차원 MBTI 벡터를 분석하여 각 차원(E/I, S/N, T/F, J/P)에 대한 대표 성향 결정
 2. 각 차원에 대응되는 문장 생성
 3. 결과 예시: '매우 외향적이고 활발한, 다소 감각적이고 경험을 중시하는, 매우 논리적이고 사고를 중시하는, 계획적이고 절차를 중시하는/즉흥적이고 유연한 균형'
 ---
-### GetReviewEmbedding.py (MVP: 리뷰 임베딩 생성)
+### GetReviewEmbedding (MVP: 리뷰 임베딩 생성)
 1. 장소의 리뷰 리스트를 받아 `SentenceTransformer` 모델을 사용해 벡터화
 2. 리뷰 벡터들을 평균내어 대표 벡터 생성
 3. 예외 상황에서 0벡터 대신 평균 사용 등 방어 로직 포함
 ---
-### ComputeSimilarityScore.py (MVP: 유사도 계산)
+### ComputeSimilarityScore (MVP: 유사도 계산)
 
 1. 사용자 성향 벡터와 장소 리뷰 벡터 간 `cosine_similarity` 계산
 2. 여러 리뷰 벡터일 경우 평균 유사도 산출
 3. 장소 추천 점수로 사용됨
 ---
-### Haversine.py (MVP: 거리 계산)
+### Haversine (MVP: 거리 계산)
 
 1. 위도, 경도를 라디안으로 변환
 2. Haversine 공식을 사용하여 사용자와 장소 간 거리 계산 (단위: 미터)
