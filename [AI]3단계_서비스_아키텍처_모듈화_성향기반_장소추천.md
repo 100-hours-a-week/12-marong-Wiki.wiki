@@ -220,6 +220,22 @@ print(response)
 ---
 
 ## 3. 모듈 간 인터페이스 설계 (API 명세, 데이터 포맷, 통신 방식 등)
+### 전체 흐름 요약
+```
+사용자 요청 → FastAPI (/recommend/place)
+    └▶ ExtractMBTIKeywords(MBTI → 키워드)
+        └▶ MBTIProjector(MBTI → 768차원 벡터)
+    └▶ 장소 검색 (Google Maps API)
+        └▶ 각 장소 리뷰 추출
+            └▶ GetReviewEmbedding(리뷰 리스트 → 평균 벡터)
+                └▶ ComputeSimilarityScore(유사도 계산)
+                    └▶ Haversine(거리 계산)
+결과 리스트 → JSON 응답 반환
+
+```
+
+
+
 ### API 명세 (FastAPI 기준)
 
 | Method | Endpoint            | Description           |
