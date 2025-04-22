@@ -2,14 +2,14 @@
 
 | 분류 | HTTP Method | Endpoint | 설명 |
 |------|-------------|----------|------|
-| 초기 유저 등록 | `POST` | `/ai/user/initialize` | 회원가입 직후 사용자 정보 전체 저장 |
-| 기존 유저 분석 요청 | `GET` | `/ai/user/context` | 기존 유저의 MBTI, 취미, 피드 통합 정보 조회 |
-| 분석 결과 저장 | `POST` | `/ai/user/update` | MBTI 및 취미 업데이트 결과 저장 |
+| 초기 유저 등록 | `POST` | `/mbti/initialize` | 회원가입 직후 사용자 정보 전체 저장 |
+| 기존 유저 분석 요청 | `GET` | `/mbti/context` | 기존 유저의 MBTI, 취미, 피드 통합 정보 조회 |
+| 분석 결과 저장 | `POST` | `/mbti/update` | MBTI 및 취미 업데이트 결과 저장 |
 
 
 # 2. API 입/출력 형식 명세서 작성
 
-### 2-1. `POST /ai/user/initialize`
+### 2-1. `POST /mbti/initialize`
 
 > 사용자 정보 전체를 받아 AI DB에 저장
 
@@ -35,7 +35,7 @@
 }
 ```
 
-### 2-2. `GET /ai/user/context`
+### 2-2. `GET /mbti/context`
 
 > AI DB + BE API 조합으로 유저 성향 & 피드 통합 데이터 반환
 
@@ -57,7 +57,7 @@
 }
 ```
 
-### 2-3. `POST /ai/user/update`
+### 2-3. `POST /mbti/update`
 
 > 분석 결과를 AI DB에 저장
 
