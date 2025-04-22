@@ -37,9 +37,6 @@ pip3 install -r /home/ubuntu/ai/requirements.txt
 # MySQL 설치
 sudo apt install mysql-server -y
 
-# Tomcat 설치
-sudo apt install tomcat9 -y
-
 # Nginx 설치 (정적 파일 서빙용)
 sudo apt install nginx -y
 
@@ -62,13 +59,13 @@ sudo ufw allow 8080/tcp  # 백엔드 API 접근
 | 0 | 기존 프론트/백엔드 백업 | SSH | `cp -r /var/www/html /var/www/html_backup_$(date +%Y%m%d_%H%M)`<br>`cp /opt/tomcat/webapps/ /opt/tomcat/backup_$(date +%Y%m%d_%H%M)` | ❌ |
 | 1 | 점검 페이지 표시 | SSH | `cp /var/www/html/maintenance.html /var/www/html/index.html` | ⭕️ (프론트 단기 중단 안내) |
 | 2 | 프론트엔드(Vite) 빌드 | 로컬 터미널 | `npm run build` | ❌ |
-| 3 | 백엔드(Spring WAR) 빌드 | 로컬 터미널 | `./gradlew build` | ❌ |
+| 3 | 백엔드(Spring JAR) 빌드 | 로컬 터미널 | `./gradlew build` | ❌ |
 | 4 | SFTP로 파일 업로드 | CLI | WAR → `/opt/tomcat/webapps/`<br>React → `/var/www/html/` | ⭕️ (프론트 단기 중단 가능) |
-| 5 | 백엔드 서비스 재시작 | SSH | `sudo systemctl restart tomcat` | ⭕️ (API 단기 중단 가능) |
+| 5 | 백엔드 앱 실행 | SSH | `nohup java -jar ~/app/app.jar > ~/logs/app.log 2>&1 &` | ⭕️ (API 단기 중단 가능) |
 | 6 | 프론트엔드 배포 확인 | 브라우저 | - | ❌ |
 | 7 | AI 추론 파이프라인 테스트 | SSH + Python | `python3 ai_executor.py` | ❌ |
 | 8 | API / DB 연동 점검 | Postman / 브라우저 | GET/POST 요청 테스트 | ❌ |
-| 9 | 로그 점검 및 마무리 | SSH | `tail -f /var/log/nginx/access.log`<br>`tail -f /var/log/tomcat9/catalina.out` | ❌ |
+| 9 | 로그 점검 및 마무리 | SSH | `tail -f /var/log/nginx/access.log`<br>`tail -f ~/logs/app.log` | ❌ |
 
 > 📌 본 배포 절차는 서비스 사용자가 거의 없는 심야 시간대(예: 12:00~12:20)에 진행됩니다.  
 > 이를 통해 사용자에게 미치는 영향을 최소화하고, 다운타임 발생 시 신속하게 대응할 수 있도록 합니다.
@@ -99,11 +96,13 @@ sudo ufw allow 8080/tcp  # 백엔드 API 접근
 
 ### 백엔드
 
+
 - [ ] 로컬에서 `./gradlew build` 수행 완료
-- [ ] `build/libs/` 경로에 WAR 파일 생성 확인
-- [ ] SFTP를 통해 `/opt/tomcat/webapps/`에 WAR 파일 업로드
-- [ ] `sudo systemctl restart tomcat` 수행
-- [ ] `ps aux | grep tomcat` 또는 로그 통해 프로세스 재시작 확인
+- [ ] `build/libs/` 경로에 JAR 파일 생성 확인
+- [ ] 기존 백엔드 프로세스 종료 (`ps aux | grep java`, `kill`)
+- [ ] 새 JAR 파일을 서버에 업로드 (예: `/home/ubuntu/app/app.jar`)
+- [ ] 앱 실행: `nohup java -jar ~/app/app.jar > ~/logs/app.log 2>&1 &`
+- [ ] API 호출 정상 여부 확인
 
 ---
 
@@ -119,7 +118,7 @@ sudo ufw allow 8080/tcp  # 백엔드 API 접근
 ### 로그 및 기타
 
 - [ ] Nginx access log 확인 (`/var/log/nginx/access.log`)
-- [ ] Tomcat catalina log 확인 (`/var/log/tomcat9/catalina.out`)
+- [ ] Spring log 확인 (`var/logs/app.log`)
 - [ ] 에러 또는 경고 로그가 없는지 확인
 
 ---
@@ -148,9 +147,10 @@ sudo cp -r /var/www/html_backup_YYYYMMDD_HHMM/* /var/www/html/
 
 #### 백엔드 롤백
 ```bash
-sudo rm -rf /opt/tomcat/webapps/*
-sudo cp -r /opt/tomcat/backup_YYYYMMDD_HHMM/* /opt/tomcat/webapps/
-sudo systemctl restart tomcat
+# 백엔드 롤백 (JAR 파일 복구)
+cp ~/backup/app_backup_YYYYMMDD_HHMM.jar ~/app/app.jar
+pkill -f 'app.jar'
+nohup java -jar ~/app/app.jar > ~/logs/app.log 2>&1 &
 ```
 
 > tail -f /var/log/tomcat9/catalina.out로 복구 상태 확인
@@ -186,14 +186,6 @@ sudo systemctl restart tomcat
 
 ---
 
-### 📌 정량적 예시
-
-- 현재 예상 사용자 수는 수십 명 수준으로, 일일 배포 빈도는 **1회 미만**임
-- 수작업 배포 소요 시간은 약 **10~15분**, 평균 **다운타임 30초~1분 내외**
-- 테스트 자동화 부재로, 배포 전후의 기능 점검은 **전적으로 개발자의 수동 확인에 의존**
-
----
-
 ### 📈 향후 개선 방향
 
 | 제안 | 설명 |
@@ -203,10 +195,3 @@ sudo systemctl restart tomcat
 | Docker 컨테이너화 | 백엔드, 프론트, AI 파이프라인을 개별 이미지로 분리 가능 |
 | 롤백 체계 마련 | 버전된 아티팩트를 저장하고, 실패 시 빠르게 이전 버전으로 복구할 수 있는 환경 구성 |
 | 무중단 배포 구조 | 추후 사용자 수 증가에 대비한 Blue/Green 또는 Rolling 배포 전략 도입 검토 |
-
----
-
-### 🧩 요약
-
-Big Bang 수작업 배포는 **MVP 단계에서 빠르고 단순한 출시를 위한 현실적인 전략**이었으며, 제한된 리소스로도 안정적인 초기 운영을 가능하게 했습니다.  
-하지만 서비스가 점차 성장하고 협업 인원, 기능 변화, 사용자 요구가 증가함에 따라 **보다 체계적이고 신뢰성 있는 자동화 배포 시스템(CI/CD)**의 도입이 필수적인 과제로 떠오르고 있습니다.
