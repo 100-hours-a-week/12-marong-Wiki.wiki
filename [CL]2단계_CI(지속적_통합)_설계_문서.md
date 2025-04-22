@@ -160,7 +160,35 @@ jobs:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
 ```
 
-# 📝 4. 스크립트 단계별 설명
+# 6. Branch Strategy
+
+---
+
+<aside>
+📌
+
+Git-Flow를 기반으로 진행하며, 다음과 같은 브랜치를 사용함
+
+</aside>
+
+![gitflow](https://github.com/user-attachments/assets/e69ad70b-cd1d-403c-8358-0092aa3d149f)
+
+
+- **main**
+    - 배포 가능한 상태의 코드를 유지
+    - 모든 배포는 `main`에서 이루어짐
+- **develop**
+    - 다음 출시 버전을 대비하여 개발
+- **feature**
+    - 추가 기능 개발
+    - `develop`에서 분기
+- **release**
+    - 다음 버전을 준비
+    - `develop` → `release` 로 옮긴 후 QA, 테스트 진행 완료 시 `main`으로 merge
+- **hotfix**
+    - `main`에서 발생한 버그를 수정
+
+# 7. 스크립트 단계별 설명
 
 ## 🔹 Checkout & 환경 구성
 
