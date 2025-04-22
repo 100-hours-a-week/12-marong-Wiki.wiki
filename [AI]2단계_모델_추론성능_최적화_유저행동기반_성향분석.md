@@ -40,7 +40,7 @@
 
 ### 선정 모델
 - recoilme-gemma-2-9B
-- google/gemma-3-4b (최종 채택 예정)
+- google/gemma-2-4b (최종 채택 예정)
 - ktdsbaseLM (성능은 좋지 못했지만 비교한 모델중 가장 "경량화된", "한국어모델" 이기에 RAG 과정에 채택)
 
 ### RAG 생성 후 성능 비교 (FAISS + MiniLM 기반)
@@ -50,16 +50,17 @@
 | google/gemma-2-4b  | 약 1분 | 있음 | 있음 |22380.0 MB|
 | ktdsbaseLM  | 약 1분 | 없음 | 없음 |16474.0 MB|
 
-| recoilme-gemma-2-9B | google/gemma-3-4b | ktdsbaseLM  |
+| recoilme-gemma-2-9B | google/gemma-2-4b | ktdsbaseLM  |
 |:-------:|:-------:| :-------:|
 | <img width="131" alt="image" src="https://github.com/user-attachments/assets/27b3cbe6-beef-4155-8773-f147972941a0" /> | <img width="136" alt="image" src="https://github.com/user-attachments/assets/580fabaf-93e6-4976-a07e-18c15b629f44" /> | <img width="155" alt="image" src="https://github.com/user-attachments/assets/18b3fd24-e6f1-4da9-99ba-978fd52c15bb" /> |
 
 
-> GPU 사용률과 성능 모두 고려해 google/gemma3-4b 채택
+> GPU 사용률과 성능 모두 고려해 google/gemma2-4b 채택 ✅
 
 
 ### 추후 계획
 - 의미있는 축 1개 위주로 변경되도록 조정하고, 나머지 축은 기존 점수에서 큰 변화 없도록 미세조정되는 방식 도입
+- 파인튜닝 방식 QLoRA로 진행 예정
 
 
 
@@ -73,4 +74,3 @@
 | 의미 있는 축 변화 비율 | 75% 이상 | 유저 피드와 관련 있는 축이 주로 변화한 비율 (LLM 응답 기준) |
 | 불필요한 축 변화 억제율 | 80% 이상 | 무관한 축이 함께 변한 경우를 제어한 비율 |
 | 평균 추론 시간 | 5분 이하 | FAISS 검색 + LLM 추론까지 전체 평균 처리 시간 |
-| GPU 사용량 (최대) | 24GB 이하 | gemma-3-4b-it 기준, A100 환경에서 최대 피크 기준 |
