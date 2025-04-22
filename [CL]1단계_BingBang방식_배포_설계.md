@@ -15,7 +15,7 @@
 
 ## 0. Bing Bang 배포 Architecture Diagram
 
-![image](https://github.com/user-attachments/assets/9a5a5954-ad46-465c-a4f4-8bf979a97222)
+![Bigbang drawio (1)](https://github.com/user-attachments/assets/b8737897-4553-4b52-b862-145bd0e91e8e)
 
 ---
 
