@@ -1,6 +1,6 @@
 ## 1. 모듈화 적용 후 새롭게 설계된 서비스 아키텍처 다이어그램 작성
 ### 장소 추천 서비스 아키텍처 다이어그램 (MVP Model)
-<img width="1000" alt="스크린샷 2025-04-21 오후 2 25 26" src="https://github.com/user-attachments/assets/31b9af90-5148-417e-9fd5-a8ad233e12c2" />
+<img width="1000" alt="스크린샷 2025-04-22 오전 10 57 04" src="https://github.com/user-attachments/assets/bab40012-10e3-43de-bf8c-cb657c6459eb" />
 
 ### Advanced Model(고도화를 목표로 하는 Model)
 <img width="1000" alt="스크린샷 2025-04-21 오후 7 46 10" src="https://github.com/user-attachments/assets/8a54348f-d4c6-4ef7-a203-a9657fdaf010" />
