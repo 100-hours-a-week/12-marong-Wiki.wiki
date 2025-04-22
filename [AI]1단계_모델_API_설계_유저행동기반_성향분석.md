@@ -3,7 +3,7 @@
 | 분류 | HTTP Method | Endpoint | 설명 |
 |------|-------------|----------|------|
 | 초기 유저 등록 | `POST` | `/ai/user/initialize` | 회원가입 직후 사용자 정보 전체 저장 |
-| 기존 유저 분석 요청 | `GET` | `/ai/user/context/{user_id}` | 기존 유저의 MBTI, 취미, 피드 통합 정보 조회 |
+| 기존 유저 분석 요청 | `GET` | `/ai/user/context` | 기존 유저의 MBTI, 취미, 피드 통합 정보 조회 |
 | 분석 결과 저장 | `POST` | `/ai/user/update` | MBTI 및 취미 업데이트 결과 저장 |
 
 
