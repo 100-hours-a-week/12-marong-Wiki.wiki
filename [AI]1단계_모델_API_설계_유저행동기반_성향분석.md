@@ -35,7 +35,7 @@
 }
 ```
 
-### 2-2. `GET /ai/user/context/{user_id}`
+### 2-2. `GET /ai/user/context`
 
 > AI DB + BE API 조합으로 유저 성향 & 피드 통합 데이터 반환
 
