@@ -21,6 +21,14 @@
   "hobby": "여행"
 }
 ```
+### Request Fields
+
+| 필드명    | 타입    | 필수여부 | 설명                 |
+| --------- | ------- | -------- | -------------------- |
+| user_id   | string  | 필수     | 사용자 고유 ID       |
+| mbti      | string  | 필수     | MBTI 유형 (예: ENFP) |
+| hobby     | string  | 선택     | 사용자 취미          |
+
 
 
 ###  Response
