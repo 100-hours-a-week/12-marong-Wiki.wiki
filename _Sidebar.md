@@ -27,6 +27,7 @@
 - [2단계_모델_추론성능_최적화]([AI]2단계_모델_추론성능_최적화_성향기반_장소추천)
 - [3단계_서비스_아키텍처_모듈화]([AI]3단계_서비스_아키텍처_모듈화_성향기반_장소추천)
 - [4단계_LangChain_기반_멀티스텝_AI구현_검토]([AI]4단계_LangChain_기반_멀티스텝_AI_구현_검토_성향기반_장소추천)
+- [5단계_RAG_(Retrieval_Augmented_Generation)_적용_설계_성향기반_장소추천]([AI]5단계_RAG_(Retrieval_Augmented_Generation)_적용_설계_성향기반_장소추천)
 
 </details>
 
