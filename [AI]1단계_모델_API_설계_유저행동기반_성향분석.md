@@ -9,24 +9,29 @@
 
 # 2. API 입/출력 형식 명세서 작성
 
-### 2-1. `POST /mbti/initialize`
+#### 2-1. `POST /mbti/initialize`
 
 > 사용자 정보 전체를 받아 AI DB에 저장
 
 #### Request Body
 ```json
+
 {
-  "user_id": 12345,
-  "ei_score": 40,
-  "sn_score": 60,
-  "tf_score": 55,
-  "jp_score": 45,
-  "hobby": ["독서", "게임", "요리"],
-  "posts": [
-    { "content": "마니또랑 산책하며 기분이 좋아졌어요." }
-  ]
+  "user_id": "user123",
+    "mbti_scores": {"e": 40, "s": 60, "t": 45, "j": 70}, 
+    "hobby": "운동",
+    "posts": [ {"content": "마니또랑 산책하며 기분이 좋아졌어요."} ]
 }
 ```
+
+| 필드명                 | 타입 | 필수여부        | 설명          |
+|---------------------------------------------------|------|------------------------------------------|--------|
+| user_id   | string   | 필수  | 사용자 고유 ID |
+| mbti_scores    | object   | 필수   | MBTI 점수 (0~100, 5단위, value는 정수형) |
+| hobby   | string    | 선택   | 사용자 취미 |
+| post | object  | 필수   | 사용자가 올리는 피드의 실제 내용 |
+
+
 
 #### Response
 ```json
