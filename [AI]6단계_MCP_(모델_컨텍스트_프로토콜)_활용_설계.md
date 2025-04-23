@@ -6,7 +6,7 @@
     - 고정된 가중치 로직, 정해진 필터 조건에 기반함
 
 - **향후 구조 (MCP 적용 시)**
-    - 사용자 요청: LLM → MCP Tool 호출 (e.g., `call_recommend_place`, `adjust_mbti_weight` 등)
+    - 사용자 요청: LLM → MCP Tool 호출 (e.g., `call_recommend_place`, `adjust_weight` 등)
     - MCP 서버가 필요한 로직을 처리 후 결과를 다시 LLM에 전달
     - 예: 마니또와 마니띠 성향 벡터의 유사도 + 위치 기반 필터링 후 재검색 수행
 
