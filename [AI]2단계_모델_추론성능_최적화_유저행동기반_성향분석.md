@@ -9,7 +9,7 @@
 | recoilme/gemma-2-9B  | 약 1분  | 있음 | 있음 | 
 | llama3.1_korean-8B   | 약 5분  | 있음 | 없음 | 
 | llama3.2 3B   | 약 23분 | 없음 | 있음 |
-| gemma-2-4b  | 약 2분 | 없음 | 있음 |
+| gemma-3-4b-it  | 약 2분 | 없음 | 있음 |
 | deepseek-7b   | 약 4분 | 없음 | 없음 | 
 | ktdsbaseLM v0.12   | 약 1분 20초 | 없음 | 없음 | 
 
@@ -17,7 +17,7 @@
 |:-------:|:-------:|:-------:|:-------:|
 | <img width="128" alt="image" src="https://github.com/user-attachments/assets/72668b09-1af5-40ab-8a42-5816385d7b5d" /> | <img width="141" alt="image" src="https://github.com/user-attachments/assets/d14d5b34-4dfd-4261-bdad-a7a038d73ae5" /> | <img width="145" alt="image" src="https://github.com/user-attachments/assets/84cfdcb0-836a-429a-bbcc-a218f08c4b71" /> | <img width="146" alt="image" src="https://github.com/user-attachments/assets/dfc45e9f-70f9-48c8-bc78-34c63aef0073" /> |
 
-| gemma-3-4b | deepseek-7b |  ktdsbaseLM v0.12   |
+| gemma-3-4b-it | deepseek-7b |  ktdsbaseLM v0.12   |
 |:-------:|:-------:|:-------:|
 | <img width="135" alt="image" src="https://github.com/user-attachments/assets/83356911-5dc8-4cb6-b902-67f6c487c2e6" /> | <img width="141" alt="image" src="https://github.com/user-attachments/assets/b378b983-2c38-4c05-8f34-e2809ff0fe44" /> | <img width="128" alt="image" src="https://github.com/user-attachments/assets/f3c6ca44-dcb9-4e35-9876-28e03bc3f995" /> |
 
@@ -30,7 +30,7 @@
 | recoilme/gemma-2-9B  | - | - |
 | llama3.1_korean-8B   | 추론 지연 | 파라미터 수 및 모델 아키텍처 복잡성 | 
 | llama3.2 3B   | 품질저하 + 느림 | 한국어 지원 미흡 + 응답 편향 |
-| gemma-2-4b  | 정확도 분산 | 판단은 하지만 축 선택 정확도가 낮음 |
+| gemma-3-4b-it  | 정확도 분산 | 판단은 하지만 축 선택 정확도가 낮음 |
 | deepseek-7b   | 품질저하 + 느림 | 한국어 지원 미흡 + 응답 편향 |
 | ktdsbaseLM v0.12   | 품질저하 | 경량화로 인한 추론 능력 저하 |
 
@@ -47,7 +47,7 @@
 | 모델명            | 평균 추론 시간  |의미있는 축 변화|불필요한 축 변화|GPU 예약 메모리|
 |-------------------------------------------------------|------|----------|--------|--------|
 | recoilme-gemma-2-9B| 약 1분 | 있음 |있음|38792.58 MB |
-| google/gemma-2-4b  | 약 1분 | 있음 | 있음 |22380.0 MB|
+| google/gemma-3-4b-it  | 약 1분 | 있음 | 있음 |22380.0 MB|
 | ktdsbaseLM  | 약 1분 | 없음 | 없음 |16474.0 MB|
 
 | recoilme-gemma-2-9B | google/gemma-2-4b | ktdsbaseLM  |
@@ -55,7 +55,7 @@
 | <img width="131" alt="image" src="https://github.com/user-attachments/assets/27b3cbe6-beef-4155-8773-f147972941a0" /> | <img width="136" alt="image" src="https://github.com/user-attachments/assets/580fabaf-93e6-4976-a07e-18c15b629f44" /> | <img width="155" alt="image" src="https://github.com/user-attachments/assets/18b3fd24-e6f1-4da9-99ba-978fd52c15bb" /> |
 
 
-> GPU 사용률과 성능 모두 고려해 google/gemma2-4b 채택 ✅
+> GPU 사용률과 성능 모두 고려해 google/gemma3-4b-it 채택 ✅
 
 
 ### 추후 계획
