@@ -18,7 +18,7 @@
 
 {
   "user_id": "user123",
-    "mbti_scores": {"e": 40, "s": 60, "t": 45, "j": 70}, 
+    "mbti_scores": {"e":40, "s": 60, "t": 45, "j": 70},
     "hobby": "운동",
     "posts": [ {"content": "마니또랑 산책하며 기분이 좋아졌어요."} ]
 }
