@@ -1,5 +1,5 @@
 ## 1. 서비스 아키텍처 다이어그램
-![아키텍처-페이지-4 drawio (1)](https://github.com/user-attachments/assets/71f56ff3-3c28-4c34-99d7-7ac07c1cf22f)
+![아키텍처-페이지-4 drawio (2)](https://github.com/user-attachments/assets/b300e3a1-8ac4-4512-9473-bcc15ffeb1cb)
 
 
 
@@ -13,10 +13,10 @@
 | Retriever | 유사 문장 검색 | 유저 피드 임베딩 → 벡터 DB → Top-k 검색 결과 반환 |
 | MBTI matching | 검색 결과 정리 | Top-k 문장에 대응되는 mbti 매핑하여 `(문장, mbti)` 생성 |
 | PromptTemplate | LLM 입력 구성 | 유사 피드 + 유사 문장 + 기존 점수 기반 프롬프트 구성 |
-| MBTI Score Loader | 기존 점수 불러오기 | MCP에서 사용자 MBTI 점수를 불러와 LLM 프롬프트에 포함 |
+| MBTI Score Loader | 기존 점수 불러오기 | DB에서 사용자 MBTI 점수를 불러와 LLM 프롬프트에 포함 |
 | LLM Chain | 점수 추론 | 프롬프트 기반으로 MBTI 점수 및 변화 추론 |
 | Score Parser | 추론 결과 파싱 | LLM 응답으로부터 MBTI 점수 추출 |
-| MCP/DB | 결과 저장 및 유저데이터 저장 | 파싱된 결과를 저장하고, 업데이트된 점수를 유지 |
+| DB | 결과 저장 및 유저데이터 저장 | 파싱된 결과를 저장하고, 업데이트된 점수를 유지 |
 
 
 ## 3. 모듈 간 인터페이스 설계 (API 명세, 데이터 포맷, 통신 방식 등)
@@ -54,13 +54,13 @@
 | Matching -> PromptTemplate | list(tuple) | (문장, mbti) |
 | PromptTemplate -> LLM | str | 완성된 프롬프트 |
 | LLM -> Score Parser | str | 자연어 응답 |
-| Score Parser -> MCP | dict | {"e": 70, ...} |
+| Score Parser -> DB | dict | {"e": 70, ...} |
 
 ## 4. 모듈화로 기대되는 효과 및 장점 정리
 | 구분 | 기대 효과 |
 |------|-----------|
 | 재사용성 | 각 모듈을 독립적으로 재사용 가능 |
-| 개인화 정확도 향상 | MCP 기반 검색 + 프롬프트 구성으로 LLM 맞춤 응답 가능 |
+| 개인화 정확도 향상 | 프롬프트 구성으로 LLM 맞춤 응답 가능 |
 | 유지보수성 용이 | 모듈 단위 디버깅 및 테스트 용이 |
 
 
