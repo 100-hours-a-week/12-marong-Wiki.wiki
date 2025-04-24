@@ -9,36 +9,41 @@
 | recoilme/gemma-2-9B  | 약 1분  | 있음 | 있음 | 
 | llama3.1_korean-8B   | 약 5분  | 있음 | 없음 | 
 | llama3.2 3B   | 약 23분 | 없음 | 있음 |
-| ✔️ gemma-3-4b-it  | 약 2분 | 없음 | 있음 |
+| gemma-3-4b-it  | 약 2분 | 없음 | 있음 |
 | deepseek-7b   | 약 4분 | 없음 | 없음 | 
 | ktdsbaseLM v0.12   | 약 1분 20초 | 없음 | 없음 | 
+| ✔️ HyperCLOVAX-SEED-Text-Instruct-1.5B   | 14초 | 있음 | 거의 없음 | 
+| HyperCLOVAX-SEED-Text-Instruct-0.5B   | 30초 | 있음 | 있음 | 
 
 | Gemini API | recoilme/gemma-2-9B | llama3.1_korean-8B   |   llama3.2 3B   |
 |:-------:|:-------:|:-------:|:-------:|
 | <img width="128" alt="image" src="https://github.com/user-attachments/assets/72668b09-1af5-40ab-8a42-5816385d7b5d" /> | <img width="141" alt="image" src="https://github.com/user-attachments/assets/d14d5b34-4dfd-4261-bdad-a7a038d73ae5" /> | <img width="145" alt="image" src="https://github.com/user-attachments/assets/84cfdcb0-836a-429a-bbcc-a218f08c4b71" /> | <img width="146" alt="image" src="https://github.com/user-attachments/assets/dfc45e9f-70f9-48c8-bc78-34c63aef0073" /> |
 
-| ✔️ gemma-3-4b-it | deepseek-7b |  ktdsbaseLM v0.12   |
-|:-------:|:-------:|:-------:|
-| <img width="135" alt="image" src="https://github.com/user-attachments/assets/83356911-5dc8-4cb6-b902-67f6c487c2e6" /> | <img width="141" alt="image" src="https://github.com/user-attachments/assets/b378b983-2c38-4c05-8f34-e2809ff0fe44" /> | <img width="128" alt="image" src="https://github.com/user-attachments/assets/f3c6ca44-dcb9-4e35-9876-28e03bc3f995" /> |
+| ✔️ gemma-3-4b-it | deepseek-7b |  ktdsbaseLM v0.12   |  ✔️ HyperCLOVAX-SEED-Text-Instruct-1.5B   | HyperCLOVAX-SEED-Text-Instruct-0.5B   |
+|:-------:|:-------:|:-------:|:-------:|:-------:|
+| <img width="135" alt="image" src="https://github.com/user-attachments/assets/83356911-5dc8-4cb6-b902-67f6c487c2e6" /> | <img width="141" alt="image" src="https://github.com/user-attachments/assets/b378b983-2c38-4c05-8f34-e2809ff0fe44" /> | <img width="128" alt="image" src="https://github.com/user-attachments/assets/f3c6ca44-dcb9-4e35-9876-28e03bc3f995" /> | <img width="238" alt="스크린샷 2025-04-24 오후 1 29 33" src="https://github.com/user-attachments/assets/2ca8b6ac-284c-4752-9a85-d977320fd286" /> | <img width="221" alt="스크린샷 2025-04-24 오후 1 29 51" src="https://github.com/user-attachments/assets/21fbadca-a9a2-4070-b040-fb21fd97d661" />
+
+
 
 ### 선정 모델
 - recoilme-gemma-2-9B
-- google/gemma-2-4b (최종 채택 예정)
-- ktdsbaseLM (성능은 좋지 못했지만 비교한 모델중 가장 "경량화된", "한국어모델" 이기에 RAG 과정에 채택)
+- google/gemma-3-4b-it
+- ✔️ hyperCLOVAX-SEED-Text-Instruct-1.5B
+- hyperCLOVAX-SEED-Text-Instruct-0.5B
 
-### RAG 생성 후 성능 비교 (FAISS + MiniLM 기반)
+### RAG 생성 후 성능 비교 (Chroma + MiniLM 기반)
 | 모델명            | 평균 추론 시간  |의미있는 축 변화|불필요한 축 변화|GPU 예약 메모리|
 |-------------------------------------------------------|------|----------|--------|--------|
 | recoilme-gemma-2-9B| 약 1분 | 있음 |있음|38792.58 MB |
-| ✔️ google/gemma-3-4b-it  | 약 1분 | 있음 | 있음 |22380.0 MB|
-| ktdsbaseLM  | 약 1분 | 없음 | 없음 |16474.0 MB|
+| google/gemma-3-4b-it  | 약 1분 | 있음 | 있음 |22380.0 MB|
+| ✔️ hyperCLOVAX-SEED-Text-Instruct-1.5B | 14초 | 있음 | 거의 없음 | 3.414GB |
+| hyperCLOVAX-SEED-Text-Instruct-0.5B | 30초 | 있음 | 있음 | 1.281GB |
 
-| recoilme-gemma-2-9B | ✔️ google/gemma-2-4b | ktdsbaseLM  |
-|:-------:|:-------:| :-------:|
-| <img width="131" alt="image" src="https://github.com/user-attachments/assets/27b3cbe6-beef-4155-8773-f147972941a0" /> | <img width="136" alt="image" src="https://github.com/user-attachments/assets/580fabaf-93e6-4976-a07e-18c15b629f44" /> | <img width="155" alt="image" src="https://github.com/user-attachments/assets/18b3fd24-e6f1-4da9-99ba-978fd52c15bb" /> |
+| recoilme-gemma-2-9B |  google/gemma-2-4b |  HyperCLOVAX-SEED-Text-Instruct-1.5B   | HyperCLOVAX-SEED-Text-Instruct-0.5B   |
+|:-------:|:-------:| :-------:| :-------:|
+| <img width="131" alt="image" src="https://github.com/user-attachments/assets/27b3cbe6-beef-4155-8773-f147972941a0" /> | <img width="136" alt="image" src="https://github.com/user-attachments/assets/580fabaf-93e6-4976-a07e-18c15b629f44" /> |<img width="238" alt="스크린샷 2025-04-24 오후 1 29 33" src="https://github.com/user-attachments/assets/2ca8b6ac-284c-4752-9a85-d977320fd286" /> | <img width="221" alt="스크린샷 2025-04-24 오후 1 29 51" src="https://github.com/user-attachments/assets/21fbadca-a9a2-4070-b040-fb21fd97d661" /> |
 
-
-> GPU 사용률과 성능 모두 고려해 google/gemma3-4b-it 채택 ✅
+> GPU 사용률과 성능 모두 고려해 hyperCLOVAX-SEED-Text-Instruct-1.5B 채택 ✅
 
 
 # 2.식별된 성능 병목 요소 및 원인 분석
@@ -46,12 +51,14 @@
 | 모델명            | 병목요소 | 주요 원인 분석 | 
 |-------------------------------------------------------|------|----------|
 | Gemini API| 수치 해석 한계  | 수치 추론보다 설명 생성에 집중 |
-| recoilme/gemma-2-9B  | - | - |
+| recoilme/gemma-2-9B  | 너무 큰 파라미터 수 | - |
 | llama3.1_korean-8B   | 추론 지연 | 파라미터 수 및 모델 아키텍처 복잡성 | 
 | llama3.2 3B   | 품질저하 + 느림 | 한국어 지원 미흡 + 응답 편향 |
-| ✔️ gemma-3-4b-it  | 정확도 분산 | 판단은 하지만 축 선택 정확도가 낮음 |
+| gemma-3-4b-it  | 정확도 분산 | 판단은 하지만 축 선택 정확도가 낮음 |
 | deepseek-7b   | 품질저하 + 느림 | 한국어 지원 미흡 + 응답 편향 |
 | ktdsbaseLM v0.12   | 품질저하 | 경량화로 인한 추론 능력 저하 |
+| ✔️ HyperCLOVAX-SEED-Text-Instruct-1.5B  | - | - |
+| HyperCLOVAX-SEED-Text-Instruct-0.5B  | - | 추론 능력 저하 |
 
 
 
