@@ -54,7 +54,37 @@ response = agent.run("MBTI 벡터 [0.5, 0.5, 0.5, 0.5]으로 판교역 근처 �
   - 예시 코드:
 
 ```python
-response = call_recommend_place(mbti_vector=[0.5, 0.5, 0.5, 0.5], lat=..., lng=...)
+# 추천 시스템 초기화
+    recommender = RecommendPlace(
+        model=mbti_model,
+        embedding_model=embedding_model,
+        mbti_vector=input.mbti_vector
+    )
+
+    # 추천 수행
+    results = recommender.recommend(
+        input.category,
+        input.latitude,
+        input.longitude,
+        input.max_distance,
+        700
+    )
+    results.sort(key=lambda x: x["distance"])  # 거리 기준 정렬
+
+    # 결과 구성
+    return {
+        "user_id": input.user_id,
+        "message": "recommend_success",
+        "data": [
+            {
+                "name": r["name"],
+                "address": r["address"],
+                "rating": r["rating"],
+                "distance": round(r["distance"], 1)
+            }
+            for r in results[:10]  # 상위 10개 추천
+        ]
+    }
 ```
 
 - 다만 아래 조건에서 멀티스텝 체인 확장 고려:
