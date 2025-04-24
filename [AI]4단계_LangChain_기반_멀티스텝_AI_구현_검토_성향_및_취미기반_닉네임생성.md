@@ -16,6 +16,44 @@ flowchart TD
   F -->|6. 랭킹·재검토| G[RerankChain]
   G -->|7. 결과 반환| H[OutputChain]
 ```
+**InputParserChain**
+
+- MBTI·취미 정규화 (소문자, 띄어쓰기 통일)
+
+- 예시: photography → 사진_촬영
+
+**RetrievalChain**
+
+- Chroma/FAISS 벡터 검색으로 유사 닉네임 예시, MBTI별 키워드 추출
+
+**ContextBuilderChain**
+
+- 검색 결과를 바탕으로 PromptTemplate 조합
+
+- “당신은 ENTP이며 사진_촬영을 즐깁니다. 아래 예시를 참고해…”
+
+**GenerationChain**
+
+- OpenAI API(gpt-3.5/4) 호출
+
+- 3–5개 후보 닉네임 생성
+
+**FilterChain**
+
+- re 기반 부적절 단어 제거
+
+- SQLAlchemy로 DB 중복 체크
+
+**RerankChain**
+
+- Scikit-learn pairwise로 적합도·재미 점수 계산
+
+- 상위 n개 선택
+
+**OutputChain**
+
+- JSON 포맷으로 최종 결과 반환
+
 
 ## 2. 체인 내 사용된 도구/외부 리소스
 
