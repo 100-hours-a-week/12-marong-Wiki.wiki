@@ -108,3 +108,66 @@
 - 온프레미스 기반 또는 GCP VM 기반 Kubernetes 클러스터 구성 시, 직접적인 제어권 유지 + 유연한 커스터마이징 가능
 
 ---
+
+# ☸️ Kubernetes Cluster 및 서비스 구성 정보 문서 (kubeadm + Calico 기준)
+
+## 1. kubeadm 명령 및 토큰
+
+| 항목 | 내용 |
+|------|------|
+| 클러스터 초기화 | `sudo kubeadm init --upload-certs` |
+| 워커 노드 조인 | `sudo kubeadm join 10.0.0.10:6443 --token abcdef.0123456789abcdef --discovery-token-ca-cert-hash sha256:xxxxxxxxxxxxxxxx` |
+| 네트워크 플러그인 설치 (Calico) | `kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.27.2/manifests/calico.yaml` |
+
+---
+
+## 2. 서비스 파드 구성 정보
+
+| 파드 이름 | 컨테이너 이미지 | 환경변수 | 포트 | 리플리카 수 |
+|-----------|------------------|-----------|-------|-------------|
+| `frontend` | `ghcr.io/marong/fe:latest` | `VITE_API_URL=http://be:8000` | `3000:3000` | 1 |
+| `backend`  | `ghcr.io/marong/be:latest` | `DB_HOST=mariadb`, `AI_URL=http://ai:5000` | `8000:8000` | 1 |
+| `ai-service` | `ghcr.io/marong/ai:latest` | `MODEL_PATH=/models/rec.pkl` | `5000:5000` | 1 |
+
+---
+
+## 3. 핵심 리소스 YAML
+
+### frontend-deployment.yaml
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+        - name: frontend
+          image: ghcr.io/marong/fe:latest
+          ports:
+            - containerPort: 3000
+          env:
+            - name: VITE_API_URL
+              value: "http://backend:8000"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+spec:
+  selector:
+    app: frontend
+  ports:
+    - protocol: TCP
+      port: 3000
+      targetPort: 3000
+  type: ClusterIP
