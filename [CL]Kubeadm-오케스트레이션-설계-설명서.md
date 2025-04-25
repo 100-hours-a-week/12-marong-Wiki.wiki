@@ -265,3 +265,23 @@ spec:
       port: 3000
       targetPort: 3000
   type: ClusterIP
+```
+
+## 4. Helm, ArgoCD 설치
+```bash
+# Helm 설치
+curl -O https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+bash ./get-helm-3
+
+# Namespace 생성
+kubectl create namespace argocd
+
+# Helm Install
+helm repo add argo https://argoproj.github.io/argo-helm
+helm fetch argo/argo-cd
+helm install argocd argo/argo-cd --namespace argocd
+
+# ArgoCD 초기 비밀번호
+kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+```
+
