@@ -6,17 +6,16 @@
 ## 2. 각 모듈의 책임(domain) 및 기능 설명
 | 모듈 | 역할 | 핵심 기능 |
 |------|-----------|-----------|
-| BE | 사용자 서비스 통신 | 프론트엔드와 API 통신, 피드 입력 요청 처리 |
-| FastAPI Gateway | 요청 수신 | 요청을 Feed Loader로 전달 |
-| Embedding Module | 문장 임베딩 생성 | MiniLM을 통해 user feed 및 데이터셋 문장을 벡터화 |
-| Vector DB(Chroma) | 사전 벡터 저장소 | Korean-MBTI-Dataset을 벡터로 저장, 유저 정보도 메타데이터로 함께 저장 |
-| Retriever | 유사 문장 검색 | 유저 피드 임베딩 → 벡터 DB → Top-k 검색 결과 반환 |
-| MBTI matching | 검색 결과 정리 | Top-k 문장에 대응되는 mbti 매핑하여 `(문장, mbti)` 생성 |
-| PromptTemplate | LLM 입력 구성 | 유사 피드 + 유사 문장 + 기존 점수 기반 프롬프트 구성 |
-| MBTI Score Loader | 기존 점수 불러오기 | DB에서 사용자 MBTI 점수를 불러와 LLM 프롬프트에 포함 |
-| LLM Chain | 점수 추론 | 프롬프트 기반으로 MBTI 점수 및 변화 추론 |
-| Score Parser | 추론 결과 파싱 | LLM 응답으로부터 MBTI 점수 추출 |
-| DB | 결과 저장 및 유저데이터 저장 | 파싱된 결과를 저장하고, 업데이트된 점수를 유지 |
+| BE | 사용자 서비스 통신 | 유저 ID, MBTI 점수, 취미, 피드 등 기본 데이터 전달 |
+| FastAPI Gateway | API Gateway | MCP 결과를 반환 |
+| MCP Server | 데이터 분기 및 전달 | user_feed를 RAG 모듈에 넘기고, 결과를 받아 전환 |
+| Embedding | user_feed 임베딩 처리 | sentence-Transformer 모델을 사용해 user_feed를 벡터화 |
+| Retriever | 유사 문장 검색 | Chroma Vector DB에서 user_feed 벡터와 cosine similarity top-k 검색 |
+| PromptTemplate | LLM 입력 포맷 생성 | 검색된 문장/MBTI 결과를 조합하여 LLM 입력용 프롬프트 생성 |
+| LLM Model | MBTI 점수 예측 | Prompt를 기반으로 MBTI 점수 변화량 예측 |
+| Score Parser | 결과 파싱 및 변환 | LLM 출력 텍스트를 파싱하여 MBTI 점수로 변환 |
+| Chroma Vector DB | 임베딩 저장소 | Korean-MBTI-Dataset 기반 답변 임베딩 및 검색 대상 벡터 저장 |
+| DB | 최종 저장소 | 업데이트된 유저 MBTI 점수 저장 |
 
 
 ## 3. 모듈 간 인터페이스 설계 (API 명세, 데이터 포맷, 통신 방식 등)
@@ -47,14 +46,15 @@
 ### 모듈 간 통신 포맷
 | A -> B | 데이터 형식 | 내용 |
 |------|-----------|-----------|
-| BE -> FastAPI | JSON | user_id, mbti_score, hobby, user_feed |
-| FastAPI -> Embedding | 문자열 | 전처리된 피드 |
-| Embedding -> Retriever | numpy array | 쿼리 벡터 |
-| Retriever -> Matching | list(str) | Top-k 문장 (ID 기반) |
-| Matching -> PromptTemplate | list(tuple) | (문장, mbti) |
-| PromptTemplate -> LLM | str | 완성된 프롬프트 |
-| LLM -> Score Parser | str | 자연어 응답 |
-| Score Parser -> DB | dict | {"e": 70, ...} |
+| BE -> FastAPI | JSON | user_id, mbti_score, hobby, user_feed 전달 |
+| FastAPI -> MCP Server | JSON | tool 선택 |
+| MCP Server -> Embedding | String | user_feed, hobby 텍스트 전달 |
+| Embedding -> Retriever | numpy array | 임베딩된 벡터 전달 |
+| Chroma Vector DB -> Retriever | numpy array | 임베딩된 벡터 전달 |
+| Retriever -> PromptTemplate | JSON | 검색된 문장 및 MBTI 레이블 전달 |
+| PromptTemplate -> LLM Model | String | LLM 입력용 프롬프트 전달 |
+| LLM Model -> Score Parser | String | LLM 출력 결과 전달 |
+| Score Parser -> DB | JSON | 최종 MBTI 점수 업데이트 |
 
 ## 4. 모듈화로 기대되는 효과 및 장점 정리
 | 구분 | 기대 효과 |
