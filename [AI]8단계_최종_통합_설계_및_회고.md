@@ -1,6 +1,6 @@
 ## 1. 통합 아키텍처 
-<img width="600" alt="스크린샷 2025-04-28 오후 11 16 10" src="https://github.com/user-attachments/assets/2e40a127-0cdb-4ec1-a0f8-206c9224b613" />
-c7869d5f122)
+
+<img width="600" alt="image" src="https://github.com/user-attachments/assets/94984cff-09da-4b08-bf0c-6a7074384263" />
 
 
 
