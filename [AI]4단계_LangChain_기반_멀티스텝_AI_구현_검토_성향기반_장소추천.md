@@ -1,11 +1,11 @@
-# LangChain Retrieval 기반 (함수 파라미터 입력 방식) AI 추론 흐름 설계
+## LangChain Retrieval 기반 (함수 파라미터 입력 방식) AI 추론 흐름 설계
 
-## 1. 개요
+### 1. 개요
 - **함수 인자(argument)** 로 직접 요청 데이터를 받아 처리하는 구조
 - LangChain `RetrievalQA`, `ConversationalRetrievalChain` 활용
 - JSON이나 자연어 없이, 명시적 파라미터로 검색 쿼리 생성
 
-## 2. 함수 호출 예시
+### 2. 함수 호출 예시
 
 ```python
 search_place(
@@ -28,14 +28,14 @@ search_place(
 - `max_distance`: 검색 반경 (미터)
 - `category`: 장소 카테고리
 
-## 3. 처리 단계
+### 3. 처리 단계
 
 1. 함수 호출로 각 필드 입력
 2. 입력값을 조합하여 검색 쿼리 생성
 3. 벡터DB(Chroma)로 검색 수행
 4. 검색 결과를 기반으로 LLM이 최종 응답 생성
 
-## 4. 실제 구현 예시
+### 4. 실제 구현 예시
 
 ```python
 from langchain.chains import RetrievalQA
@@ -74,19 +74,19 @@ result = search_place(
 print(result)
 ```
 
-## 5. 기대 효과
+### 5. 기대 효과
 
 - 복잡한 JSON 파싱 없이 함수 인자로 명확하게 데이터 입력
 - API 통신이 필요 없는 내부 호출 최적화 가능
 - 요청 포맷이 명확하여 디버깅 및 유지보수 용이
 
-## 6. 확장 전략
+### 6. 확장 전략
 
 - 추가 파라미터 (예: 별점, 혼잡도, 가격대) 쉽게 추가 가능
 - 인자 유효성 검사(validation) 및 기본값 설정 가능
 - 다양한 입력 조합에 따른 검색 전략 최적화 가능
 
-## 7. 핵심 변화 요약
+### 7. 핵심 변화 요약
 
 | 기존 (자연어/JSON 입력) | 변경 (함수 파라미터 입력) |
 |:---|:---|
