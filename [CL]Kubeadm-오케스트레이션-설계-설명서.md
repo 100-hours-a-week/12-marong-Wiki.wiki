@@ -294,3 +294,73 @@ helm install argocd argo/argo-cd --namespace argocd
 kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
 ```
 
+# ☸️ 모니터링 전략 및 장애 대응 방안
+
+## 모니터링 아키텍처
+
+| 항목 | 구성 |
+|:-----|:-----|
+| Metrics 수집 | Prometheus (kube-state-metrics, Node Exporter 포함) |
+| 대시보드 시각화 | Grafana |
+| 로그 수집 및 분석 | Loki + Fluent Bit |
+| 장애 감지 및 알림 | AlertManager → Discord Webhook 연동 |
+| 노드 헬스체크 | kubelet, Node Exporter 기반 모니터링 |
+
+### 구성 흐름
+
+1. **Prometheus**가 각 노드와 파드로부터 CPU, Memory, Disk, Network 사용량 메트릭을 주기적으로 수집
+2. **AlertManager**가 설정된 임계값 초과 시 **Discord**로 실시간 알림 전송
+3. **Grafana** 대시보드에서 실시간 모니터링
+4. **Loki + Fluent Bit**을 통해 Pod/Node별 로그 수집 및 쿼리 가능
+
+---
+
+## 노드 장애 발생 시 서비스 유지 방안
+
+| 상황 | 대응 전략 |
+|:-----|:----------|
+| 워커 노드 1대 장애 | - Kubernetes가 자동으로 장애 노드 상태 감지<br>- 장애 노드의 파드를 남은 워커 노드에 **자동 재스케줄링**<br>- Deployment의 ReplicaSet이 필요한 파드 수를 유지 |
+| 컨트롤 플레인 장애 | - 현재는 싱글 마스터지만, 향후 HA 구성(다중 마스터) 검토 예정<br>- etcd 백업을 통한 복구 계획 수립 필요 |
+| 네트워크 장애 | - Calico를 통한 Pod 간 네트워크 이중 경로 설정 검토 |
+
+> **추가**: Prometheus에서 Node Ready 상태를 모니터링하여, NotReady 전환 시 즉각 Alert 발송 → 수동/자동 대응
+
+---
+
+## 파드 롤링 업데이트 과정 예시
+
+> **RollingUpdate**는 하나씩 파드를 교체해 무중단으로 새 버전으로 배포하는 방식입니다.
+
+### RollingUpdate 기본 전략
+
+- `maxUnavailable: 1`
+- `maxSurge: 1`
+
+### 동작 예시
+
+1. 기존 2개 파드가 정상 운영 중 (`backend-1`, `backend-2`)
+2. 새 이미지로 Deployment 업데이트 적용
+3. 새 파드(`backend-3`)가 생성되어 헬스체크 진행
+4. 헬스체크 성공 시 기존 파드 하나(`backend-1`) 삭제
+5. 다시 새 파드(`backend-4`)가 생성 → 헬스체크 통과
+6. 나머지 기존 파드(`backend-2`) 삭제
+7. 전체 롤링 업데이트 완료 → 사용자 체감 다운타임 **없음**
+
+### 관련 설정 예시 (Deployment YAML)
+
+```yaml
+strategy:
+  type: RollingUpdate
+  rollingUpdate:
+    maxSurge: 1
+    maxUnavailable: 1
+```
+
+> 추가로 Canary 배포 전략(트래픽 일부만 새 버전으로 보내기)도 이후 고려 가능
+
+### 최종 정리
+- 노드 장애 → 파드 자동 재스케줄링
+- 파드 장애 → 자동 재기동
+- 롤링 업데이트 → 무중단 배포 지원
+- 모니터링 → 실시간 알림 + 장애 감지 자동화
+- 장기적으로는 마스터 HA 구성, DR(Disaster Recovery) 계획 추가 검토
