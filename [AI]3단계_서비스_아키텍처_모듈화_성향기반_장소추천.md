@@ -22,8 +22,8 @@ FastAPI 기반으로 구성된 이 모듈은 사용자 성향과 위치 정보�
 
 | 파라미터명 | 타입 | 설명 |
 |------------|------|------|
-| `user_id` | `str` | 사용자 식별자 |
-| `mbti_vector` | `List[float]` | 4차원 MBTI 성향 벡터 |
+| `id` | `str` | 사용자 식별자 |
+| `mbti_vector` | `array[int]` | 4차원 MBTI 성향 벡터 |
 | `category` | `str` | 장소 카테고리 (예: 한식, 카페 등) |
 | `latitude` | `float` | 현재 위도 |
 | `longitude` | `float` | 현재 경도 |
@@ -97,15 +97,18 @@ FastAPI 기반으로 구성된 이 모듈은 사용자 성향과 위치 정보�
    ```
 
 3. **Action Input (JSON)**
-   ```json
+```
    {
-     "user_id": "kimss",
-     "mbti_vector": [0.4, 0.6, 0.3, 0.7],
-     "category": "한식",
-     "latitude": 37.4011,
-     "longitude": 127.1062
-   }
-   ```
+     "id": "user123",
+     "eiScore": 50,
+     "snScore": 50,
+     "tfScore": 50,
+     "jpScore": 50, 
+     "hobbies": ["게임", "운동"],
+     "likedFoods": ["치킨"],
+     "dislikedFoods": ["오이"]
+}
+```
 
 4. **Agent가 MCP Tool 서버의 `/recommend/place` 호출**
    - FastAPI 기반 서버에서 이 요청을 받아 실제 추천 로직 수행
@@ -180,9 +183,9 @@ print(response)
 ---
 ### RecommendPlace (MVP: 장소 추천 모듈)
 
-1. Google Maps API Key를 `.env`에서 로드
+1. 사용자 MBTI 벡터 기반으로 ChromaDB에서 유사도가 높은 상위 5위 장소 리스트 반환
 2. 내부 변수:
-   - `model`, `embedding_model`, `mbti_vector`, `query`, `latitude`, `longitude`, `max_distance`, `cutoff_days`
+   - `model`, `embedding_model`, `mbti_vector`, `query`, `latitude`, `longitude`, `max_distance`
 
 3. 모듈 활용:
    - `ExtractMBTIKeywords`: 사용자 MBTI 벡터 → 문장 생성
@@ -196,10 +199,7 @@ print(response)
 2. 각 차원에 대응되는 문장 생성
 3. 결과 예시: '매우 외향적이고 활발한, 다소 감각적이고 경험을 중시하는, 매우 논리적이고 사고를 중시하는, 계획적이고 절차를 중시하는/즉흥적이고 유연한 균형'
 ---
-### GetReviewEmbedding (MVP: 리뷰 임베딩 생성)
-1. 장소의 리뷰 리스트를 받아 `SentenceTransformer` 모델을 사용해 벡터화
-2. 리뷰 벡터들을 평균내어 대표 벡터 생성
-3. 예외 상황에서 0벡터 대신 평균 사용 등 방어 로직 포함
+
 ---
 ### ComputeSimilarityScore (MVP: 유사도 계산)
 
@@ -289,4 +289,4 @@ print(response)
 
 ### 실시간 처리 및 응답
 - FastAPI 기반의 경량 REST 서버 구조로 실시간 응답이 가능하며, 병렬 처리 성능이 뛰어남
-- 장소 탐색 시 Google Maps API + 거리 계산(Haversine)으로 필터링 정확도 향상
+- 장소 탐색 시 위도, 경도 + 거리 계산(Haversine)으로 필터링 정확도 향상
