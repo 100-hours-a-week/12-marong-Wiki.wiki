@@ -30,9 +30,9 @@
 | snScore                         | int   | 필수  | S/N MBTI 점수 (0~100, 5단위) |
 | tfScore                         | int   | 필수  | T/F MBTI 점수 (0~100, 5단위) |
 | jpScore                         | int   | 필수  | J/P MBTI 점수 (0~100, 5단위) |
-| hobbies   | list    | 선택   | 사용자 취미 |
-| likedFoods             | list    | 선택   | 사용자가 선호하는 음식 |
-| dislikedFoods            | list    | 선택   | 사용자가 선호하지 않는 음식|
+| hobbies   | array[string]    | 선택   | 사용자 취미 |
+| likedFoods             | array[string]    | 선택   | 사용자가 선호하는 음식 |
+| dislikedFoods            | array[string]    | 선택   | 사용자가 선호하지 않는 음식|
 
 
 
