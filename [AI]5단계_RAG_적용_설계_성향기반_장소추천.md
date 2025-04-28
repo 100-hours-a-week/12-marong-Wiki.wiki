@@ -1,70 +1,83 @@
-## 전체 데이터 흐름도
+### 1. 전체 데이터 흐름도 (RAG 적용 여부)
 
 ```
-A[사용자 요청 (FastAPI)] --> B[MBTI 키워드 분석]
-B --> C[임베딩 생성 (SBERT)]
-C --> D[ChromaDB에서 유사도 검색]
-D --> E[관련 텍스트 chunk 반환]
-E --> F[LLM 입력 프롬프트 생성]
-F --> G[최종 응답 생성 (LLM)]
-G --> H[사용자에게 응답 반환]
+사용자 요청 (FastAPI)
+    ↓
+MBTI 키워드 분석
+    ↓
+임베딩 생성 (SBERT)
+    ↓
+ChromaDB에서 유사도 검색
+    ↓
+검색 결과 반환
+    ↓
+추천 결과 응답
 ```
 
-## 외부 지식 소스 설명
+- 검색만 수행
+- LLM을 통한 생성(Generation) 과정 없음
+
+### 2. 사용 외부 지식 소스 및 선택 이유
 
 | 데이터 소스 | 설명 | 선택 이유 |
-|-------------|------|-----------|
-| **벡터 DB (ChromaDB)** | 리뷰, 메뉴, 분위기 태그 등의 벡터 임베딩 저장소 | 성향-유사도 기반 장소 검색 |
-| **크롤링 리뷰 DB** | 장소 주소, 위치, 평점 등의 메타정보 및 리뷰 텍스트 | 거리/위치 기반 추천 필터링, 최신 사용자 경험 반영 |
+|:---|:---|:---|
+| **Chroma 벡터 DB** | 리뷰, 메뉴, 분위기 태그 등의 벡터 임베딩 저장소 | 사용자 성향 키워드 기반으로 빠르고 정확한 장소 검색 가능 |
+| **크롤링 리뷰 DB** | 장소 이름, 위치, 평점, 리뷰 텍스트 | 거리 기반 필터링, 최신 사용자 경험 반영 가능 |
 
-## 검색 및 통합 구현
+- 외부 데이터베이스나 API 호출 없이 자체 구축한 벡터DB만으로 충분히 검색 가능
+- 리뷰, 위치 정보 등 이미 확보된 데이터를 활용
 
-- **임베딩 모델**: 'snunlp/KR-SBERT-V40K-klueNLI-augSTS'
-- **인덱싱 방식**: FAISS (`IndexFlatIP`, `IndexIVF`)
-- **검색 쿼리 예시**:
+### 3. 검색 구현 내용 및 모델 통합 방법
+
+- **임베딩 생성**:
+  - 모델: `snunlp/KR-SBERT-V40K-klueNLI-augSTS`
+  - 키워드(성향 분석 결과)를 임베딩하여 쿼리 생성
 
 ```python
 self.keywords = ExtractMBTIKeywords().extract(mbti_vector)
 keyword_vectors = [self.embedding_model.encode(k, convert_to_tensor=True) for k in self.keywords]
 ```
 
-- **LLM 통합 프롬프트 예시(MCP 도입 가정)**:
+- **인덱싱 방식**:
+  - FAISS 기반 인덱스 사용 (`IndexFlatIP`, `IndexIVF`)
 
-```
-prompt = """
-You are a place recommendation assistant.
-You must strictly follow the format below:
+- **검색 쿼리 흐름**:
+  - 키워드 임베딩 → 벡터DB 검색 → Top-K 유사 장소 반환
 
-Question: (the user's request)  
-Thought: (step-by-step thinking)  
-Action: call_recommend_place  
-Action Input: JSON string  
-Observation: (result from the tool)  
-Final Answer: (the summarized recommendation)
+- **모델 통합 방법**:
+  - 별도 LLM 프롬프트 없이, FastAPI를 통한 검색 결과 직접 반환
 
-Begin!
+### 4. RAG 적용 전후의 예상 효과 및 검증 계획
 
-Question: 판교역 근처 한식집 추천해줘.
-Action: call_recommend_place
-Action Input: "{\"user_id\": \"kimss\", \"mbti_vector\": [0.5, 0.5, 0.5, 0.5], \"category\": \"한식\", \"latitude\": 37.4011, \"longitude\": 127.1062}"
-"""
-```
-
-## 적용 전후 기대 효과 및 검증 계획
-
-| 항목 | 기존 방식 | RAG 도입 후 |
-|------|-----------|--------------|
-| 리뷰 반영 | Rule 기반 추천 | 동적 텍스트 유사도 기반 추천|
-| 정보 최신성 | 제한적 | 웹 크롤링 기반 최신 정보 수집|
-| 정확도 및 다양성 | 중간(문맥 기반 추천 가능) | 높음 (문맥 기반, 장소 정보 기반 추천 가능) |
+| 항목 | 기존 방식 (Rule 기반 추천) | LangChain Retrieval-only 방식 |
+|:---|:---|:---|
+| 리뷰 반영 | 제한적 | 벡터 유사도 기반으로 정교한 추천 가능 |
+| 정보 최신성 | 제한적 | 크롤링 기반 최신 리뷰 반영 가능 |
+| 추천 정확도 및 다양성 | 중간 | 높음 (문맥 기반 추천 가능) |
 
 **검증 방법**:
-- 추천 클릭률 및 만족도 비교 (예시: Top K Precision, Top K recall, AP(Average Precision))
+- 추천 Top-K Precision, Top-K Recall 측정
 - 사용자 A/B 테스트
+- 만족도 조사 (예: 추천된 장소 클릭률)
 
-## 선택한 방안의 적합성
+### 5. RAG를 적용하지 않는 이유 및 대안
 
-- 마니또 서비스는 **개인 성향과 실시간 장소 데이터**의 결합이 핵심
-- RAG는 리뷰/메뉴/분위기 등 **텍스트 기반 요소를 실시간으로 반영**할 수 있어 적합
-- 향후 메뉴 벡터, 혼잡도, 날씨까지 **다양한 정보 확장** 시에도 유연하게 적용 가능함
-- 성능 향상뿐 아니라 **추천의 신뢰도와 유저 경험 향상**에 직결
+| 항목 | 설명 |
+|:---|:---|
+| 모델 단독 대응 가능 근거 | 생성형 텍스트 없이 검색된 장소 정보만으로 추천 품질 충분 |
+| 데이터 최신성 확보 방안 | 주기적 리뷰/메뉴 크롤링 및 벡터 재인덱싱 수행 |
+| 모델 업데이트 전략 | 필요 시 임베딩 모델 업데이트 (ex: SBERT 최신 버전 적용) |
+
+- 새로운 텍스트 생성이 필요하지 않기 때문에 RAG 구조는 과도한 설계가 됨
+- 경량화된 검색 시스템으로 빠른 응답성과 운영 비용 절감 가능
+
+### 6. 선택한 방안의 서비스 목표 부합성
+
+- **정확도 향상**
+  → 성향 기반 키워드와 장소 리뷰 벡터 간 유사도 검색으로 정밀한 추천 가능
+
+- **최신 정보 반영**
+  → 리뷰, 위치 등 최신 데이터를 주기적으로 크롤링하고 벡터DB 업데이트
+
+- **효율성 향상**
+  → 복잡한 LLM 호출 없이, 빠르고 저비용으로 추천 서비스 제공
