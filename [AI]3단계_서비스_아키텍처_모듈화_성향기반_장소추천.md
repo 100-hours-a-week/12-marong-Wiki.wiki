@@ -1,9 +1,6 @@
 ## 1. 모듈화 적용 후 새롭게 설계된 서비스 아키텍처 다이어그램 작성
 ### 장소 추천 서비스 아키텍처 다이어그램 (MVP Model)
-<img width="1000" alt="스크린샷 2025-04-22 오전 10 57 04" src="https://github.com/user-attachments/assets/bab40012-10e3-43de-bf8c-cb657c6459eb" />
-
-### Advanced Model
-<img width="1000" alt="스크린샷 2025-04-24 오후 3 49 29" src="https://github.com/user-attachments/assets/989becd2-bf3d-4e92-ba26-81b2e70a781d" />
+<img width="462" alt="스크린샷 2025-04-28 오후 7 31 41" src="https://github.com/user-attachments/assets/55501790-01c8-48de-baba-62c1792d9517" />
 
 ## 2. 각 모듈의 책임(domain) 및 기능 설명
 
