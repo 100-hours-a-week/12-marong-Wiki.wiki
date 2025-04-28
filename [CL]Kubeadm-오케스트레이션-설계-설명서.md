@@ -2,7 +2,8 @@
 
 ## Kubernetes 아키텍처
 
-![yujtreerwtg drawio](https://github.com/user-attachments/assets/4ace08cc-e710-45e4-ac6a-585ecc15b5a9)
+![k8s drawio (1)](https://github.com/user-attachments/assets/4a396b18-755b-4e21-ac65-c4351733c327)
+
 
 
 ![k8s상세 drawio](https://github.com/user-attachments/assets/af65a2a0-fab0-4a86-b4f0-e126ae58cbef)
