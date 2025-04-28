@@ -1,5 +1,8 @@
 ## 1. 통합 아키텍처 
-<img width="600" alt="스크린샷 2025-04-28 오후 10 20 00" src="https://github.com/user-attachments/assets/228aed8e-67df-42d5-892e-77cd7d4b2d68" />
+<img width="600" alt="스크린샷 2025-04-28 오후 11 16 10" src="https://github.com/user-attachments/assets/2e40a127-0cdb-4ec1-a0f8-206c9224b613" />
+c7869d5f122)
+
+
 
 > '익명 닉네임 생성', '피드 기반 행동분석', '장소추천' 세 가지 기능을 모두 하나의 MainDB에 접근하여 수행하도록 통합한 설계
 
