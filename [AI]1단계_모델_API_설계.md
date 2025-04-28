@@ -2,7 +2,7 @@
 
 | method     | 경로             | 설명                               
 |---------------------------------------------------|------|------------------------------------------|
-| POST          | /recommend/place                | 사용자 및 사용자의 MBTI(추후 좋아하는 음식, 싫어하는 음식 추가 반영 예정) 기반 장소 추천 |
+| POST          | /recommend/place                | 유저의 MBTI 기반 장소 추천 |
 | GET(예정)          | /recommend/history               | 사용자 장소 추천 히스토리 조회 | 
 
 
@@ -12,21 +12,27 @@
 > POST /recommend/place
 ```
 {
-  "user_id": "user123",
-    "mbti_scores": {"e": 40, "s": 60, "t": 45, "j": 70}, 
-    "hobby": "운동",
-    "favorite_food": "치킨",
-    "dislike_food": "갈치조림"
+  "id": "user123",
+    "eiScore": 50,
+    "snScore": 50,
+    "tfScore": 50,
+    "jpScore": 50, 
+    "hobbies": ["게임", "운동"],
+    "likedFoods": ["치킨"],
+    "dislikedFoods": ["오이"]
 }
 ```
 
 | 필드명                 | 타입 | 필수여부        | 설명          |
 |---------------------------------------------------|------|------------------------------------------|--------|
-| user_id                         | string   | 필수  | 사용자 고유 ID |
-| mbti_scores                | object   | 필수   | MBTI 점수 (0~100, 5단위, value는 정수형) |
-| hobby   | string    | 선택   | 사용자 취미 |
-| favorite_food             | string    | 선택   | 사용자가 선호하는 음식 |
-| dislike_food             | string    | 선택   | 사용자가 선호하지 않는 음식|
+| id                         | string   | 필수  | 사용자 고유 ID |
+| eiScore                         | int   | 필수  | E/I MBTI 점수 (0~100, 5단위, value는 정수형) |
+| snScore                         | int   | 필수  | S/N MBTI 점수 (0~100, 5단위, value는 정수형) |
+| tfScore                         | int   | 필수  | T/F MBTI 점수 (0~100, 5단위, value는 정수형) |
+| jpScore                         | int   | 필수  | J/P MBTI 점수 (0~100, 5단위, value는 정수형) |
+| hobbies   | list    | 선택   | 사용자 취미 |
+| likedFoods             | list    | 선택   | 사용자가 선호하는 음식 |
+| dislikedFoods            | list    | 선택   | 사용자가 선호하지 않는 음식|
 
 
 
@@ -34,11 +40,14 @@
 > 200
 ```
 {
-  "user_id": "user123",
-    "mbti_scores": {"e": 40, "s": 60, "t": 45, "j": 70}, 
-    "hobby": "운동",
-    "favorite_food": "치킨",
-    "dislike_food": "갈치조림"
+  "id": "user123",
+    "eiScore": 50,
+    "snScore": 50,
+    "tfScore": 50,
+    "jpScore": 50, 
+    "hobbies": ["게임", "운동"],
+    "likedFoods": ["치킨"],
+    "dislikedFoods": ["오이"]
 }
 ```
 > 400
@@ -61,7 +70,7 @@
 
 1. FastAPI 서버 (/recommend/place)
 2. LLM (snunlp/KR-SBERT-V40K-klueNLI-augSTS) 기반 리뷰 벡터 임베딩
-3. MBTI 벡터와 식당의 리뷰 벡터 간 평균 유사도 계산
+3. MBTI 벡터와 식당의 평균 분위기 벡터 간 평균 유사도 계산
 4. 해당 식당 별점, 거리, 유사도 정규화 및 가중치 적용하여 최종 점수 환산
 5. 최종 점수의 내림차순으로 정렬 후 상위 10위까지 사용자에게 출력
 6. 상기 Flow를 '식당', '카페' Query 순서대로 반복
@@ -72,11 +81,14 @@
 test를 위해 전부 MBTI 4가지 전부 50으로 설정 후 진행
 ```
 {
-  "user_id": "user123",
-    "mbti_scores": {"e": 50, "s": 50, "t": 50, "j": 50}, 
-    "hobby": "운동",
-    "favorite_food": "치킨",
-    "dislike_food": "갈치조림"
+  "id": "user123",
+    "eiScore": 50,
+    "snScore": 50,
+    "tfScore": 50,
+    "jpScore": 50, 
+    "hobbies": ["게임", "운동"],
+    "likedFoods": ["치킨"],
+    "dislikedFoods": ["오이"]
 }
 ```
 면식당 분당서현점 등 사용자 추천 점수 기준 상위 5위 식당 추천
