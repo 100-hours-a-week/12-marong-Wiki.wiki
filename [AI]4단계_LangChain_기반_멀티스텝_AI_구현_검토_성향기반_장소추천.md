@@ -1,95 +1,95 @@
-## LangChain 체인 기반 AI 추론 흐름도 설계
-- **사용자 입력 → 성향 파악 → 장소 추천 Tool 호출 → 결과 요약 및 정리 → 응답 생성**으로 구성된 체인 구조
-- LangChain의 `Agent` 를 활용하여 유연한 멀티스텝 흐름 구성 가능
-- 체인 단계 예시:
-  - **Step 1**: 사용자 질의 분석 (`PromptTemplate` + LLM)
-  - **Step 2**: 사용자 MBTI 임베딩 기반 성향 추론 (`Custom Tool`)
-  - **Step 3**: 장소 추천 시스템 호출 (`Tool`: `call_recommend_place`, `adjust_weight`)
-  - **Step 4**: 장소 결과 정제 및 요약 응답 생성 (LLM)
+# LangChain Retrieval 기반 (함수 파라미터 입력 방식) AI 추론 흐름 설계
 
-## 체인 내 도구 및 외부 리소스 활용 방식
+## 1. 개요
+- **함수 인자(argument)** 로 직접 요청 데이터를 받아 처리하는 구조
+- LangChain `RetrievalQA`, `ConversationalRetrievalChain` 활용
+- JSON이나 자연어 없이, 명시적 파라미터로 검색 쿼리 생성
 
-- **내부 Tool 목록**:
-  - `call_recommend_place`: FastAPI 기반 장소 추천 API 호출
-  - `adjust_weight`: 마니또-마니띠 성향 가중치 조정 도구
-
-- **외부 리소스 예시**:
-  - Google Places API: 장소 및 리뷰 크롤링
-  - Chroma: 리뷰/메뉴/분위기 벡터 검색용 벡터 DB (`BeautifulSoup, Selenium` 활용)
-
-## 실제 구현 예시 (LangChain 기반 코드)
+## 2. 함수 호출 예시
 
 ```python
-from langchain.agents import initialize_agent
-from langchain.tools import Tool
-
-# Tool 정의
-recommend_tool = Tool(
-    name="call_recommend_place",
-    func=call_recommend_place,
-    description="MBTI 벡터 [0.5, 0.5, 0.5, 0.5] 기반으로 장소 추천을 수행합니다."
+search_place(
+    user_id="user123",
+    mbti_vector=[0.5, 0.5, 0.5, 0.5],
+    preferred_foods=["치킨", "마라탕"],
+    hobbies=["운동", "게임"],
+    latitude=37.4011,
+    longitude=127.1062,
+    max_distance=2000,
+    category="식당"
 )
-
-# 에이전트 구성
-agent = initialize_agent(
-    tools=[recommend_tool],
-    llm=chat_model,
-    agent="zero-shot-react-description"
-)
-
-response = agent.run("MBTI 벡터 [0.5, 0.5, 0.5, 0.5]으로 판교역 근처 식당 추천해줘")
 ```
 
-## 멀티스텝 체인 도입 시 기대 효과
+- `user_id`: 사용자 식별자
+- `mbti_vector`: MBTI 임베딩 벡터
+- `preferred_foods`: 선호 음식 리스트
+- `hobbies`: 취미 리스트
+- `latitude`, `longitude`: 위치 정보
+- `max_distance`: 검색 반경 (미터)
+- `category`: 장소 카테고리
 
-- 복잡한 사용자 요청도 체계적으로 처리 가능:
-  - 예: "마니띠는 조용한 성향, 나는 활동적인 성향이라면?", "지금 추천된 장소가 마음에 들지 않아 재추천받고 싶다면?"
-- 사용자 입력 → 추론 → API 호출 → 응답 생성을 명확히 분리 가능
-- UX 개선: 사용자 장소 재추천 요청 → 재검색 Tool 호출
-- Tool, 프롬프트, 벡터 평균, 가중치 조정 등을 **구성 요소로 분리**해 유지보수 및 기능 확장 용이
+## 3. 처리 단계
 
-## 단일 모델 호출로 충분한 경우 및 확장 전략
+1. 함수 호출로 각 필드 입력
+2. 입력값을 조합하여 검색 쿼리 생성
+3. 벡터DB(Chroma)로 검색 수행
+4. 검색 결과를 기반으로 LLM이 최종 응답 생성
 
-- **MVP 초기 단계에서는 단순한 성향 + 위치 기반 장소 추천만으로 충분**
-  - 예시 코드:
+## 4. 실제 구현 예시
 
 ```python
-# 추천 시스템 초기화
-    recommender = RecommendPlace(
-        model=mbti_model,
-        embedding_model=embedding_model,
-        mbti_vector=input.mbti_vector
+from langchain.chains import RetrievalQA
+from langchain.vectorstores import Chroma
+from langchain.embeddings import SentenceTransformerEmbeddings
+from langchain.llms import OpenAI
+
+def search_place(user_id, mbti_vector, preferred_foods, hobbies, latitude, longitude, max_distance, category):
+    embedding_model = SentenceTransformerEmbeddings(model_name="snunlp/KR-SBERT-V40K-klueNLI-aug")
+    vectordb = Chroma(persist_directory="./chroma_db", embedding_function=embedding_model)
+    llm = OpenAI(temperature=0)
+
+    qa_chain = RetrievalQA.from_chain_type(
+        llm=llm,
+        retriever=vectordb.as_retriever(),
+        chain_type="stuff"
     )
 
-    # 추천 수행
-    results = recommender.recommend(
-        input.category,
-        input.latitude,
-        input.longitude,
-        input.max_distance,
-        700
-    )
-    results.sort(key=lambda x: x["distance"])  # 거리 기준 정렬
+    query = f"{category} 추천. 선호 음식: {', '.join(preferred_foods)}. 위치: ({latitude}, {longitude}). 반경 {max_distance}m 이내."
 
-    # 결과 구성
-    return {
-        "user_id": input.user_id,
-        "message": "recommend_success",
-        "data": [
-            {
-                "name": r["name"],
-                "address": r["address"],
-                "rating": r["rating"],
-                "distance": round(r["distance"], 1)
-            }
-            for r in results[:10]  # 상위 10개 추천
-        ]
-    }
+    response = qa_chain.run(query)
+    return response
+
+# 예시 호출
+result = search_place(
+    user_id="user123",
+    mbti_vector=[0.5, 0.5, 0.5, 0.5],
+    preferred_foods=["치킨", "마라탕"],
+    hobbies=["운동", "게임"],
+    latitude=37.4011,
+    longitude=127.1062,
+    max_distance=2000,
+    category="식당"
+)
+
+print(result)
 ```
 
-- 다만 아래 조건에서 멀티스텝 체인 확장 고려:
-  - 사용자: "추천할만한 다른 장소는 없어?"
-  - 시스템: 장소 목록 필터링 후 재추천
-  - 마니또/마니띠 가중 평균 조정 여부 판단
+## 5. 기대 효과
 
----
+- 복잡한 JSON 파싱 없이 함수 인자로 명확하게 데이터 입력
+- API 통신이 필요 없는 내부 호출 최적화 가능
+- 요청 포맷이 명확하여 디버깅 및 유지보수 용이
+
+## 6. 확장 전략
+
+- 추가 파라미터 (예: 별점, 혼잡도, 가격대) 쉽게 추가 가능
+- 인자 유효성 검사(validation) 및 기본값 설정 가능
+- 다양한 입력 조합에 따른 검색 전략 최적화 가능
+
+## 7. 핵심 변화 요약
+
+| 기존 (자연어/JSON 입력) | 변경 (함수 파라미터 입력) |
+|:---|:---|
+| 자연어 파싱 필요 | 명확한 인자 입력 |
+| JSON 스키마 관리 필요 | 함수 시그니처 관리 |
+| 입력 자유도 높지만 오류 가능성 존재 | 명시적 타입, 필수 입력 강제 가능 |
