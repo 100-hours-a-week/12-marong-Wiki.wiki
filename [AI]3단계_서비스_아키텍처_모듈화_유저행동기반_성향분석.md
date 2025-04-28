@@ -1,21 +1,26 @@
 ## 1. 서비스 아키텍처 다이어그램
-![찐찐최종 drawio](https://github.com/user-attachments/assets/4109b616-73eb-47b3-a2e1-802db8ee4d90)
+<img width="400" alt="image" src="https://github.com/user-attachments/assets/fa80e098-df2e-47f5-b939-a34ed10cf0b7" />
 
 
 
 ## 2. 각 모듈의 책임(domain) 및 기능 설명
 | 모듈 | 역할 | 핵심 기능 |
 |------|-----------|-----------|
-| BE | 사용자 서비스 통신 | 유저 ID, MBTI 점수, 취미, 피드 등 기본 데이터 전달 |
-| FastAPI Gateway | API Gateway | MCP 결과를 반환 |
-| MCP Server | 데이터 분기 및 전달 | user_feed를 RAG 모듈에 넘기고, 결과를 받아 전환 |
-| Embedding | user_feed 임베딩 처리 | sentence-Transformer 모델을 사용해 user_feed를 벡터화 |
-| Retriever | 유사 문장 검색 | Chroma Vector DB에서 user_feed 벡터와 cosine similarity top-k 검색 |
-| PromptTemplate | LLM 입력 포맷 생성 | 검색된 문장/MBTI 결과를 조합하여 LLM 입력용 프롬프트 생성 |
-| LLM Model | MBTI 점수 예측 | Prompt를 기반으로 MBTI 점수 변화량 예측 |
-| Score Parser | 결과 파싱 및 변환 | LLM 출력 텍스트를 파싱하여 MBTI 점수로 변환 |
-| Chroma Vector DB | 임베딩 저장소 | Korean-MBTI-Dataset 기반 답변 임베딩 및 검색 대상 벡터 저장 |
-| DB | 최종 저장소 | 업데이트된 유저 MBTI 점수 저장 |
+| Input Scheduler | 전체 파이프라인을 주기적으로 트리거 | 일정 시간마다 MBTI 업데이트 워크플로우 시작 |
+| Existing User Checker | 초기유저/기존유저 분리 | 기존유저일 경우 main DB 접근 |
+| Data Loader | 기존유저의 정보 로드 | 유저의 이정 MBTI 점수 로드 |
+| Pre-Embedding Pipeline | QnA 데이터셋을 미리 임베딩하여 vectorDB에 적재 | `Korean-MBTI-Dataset/qna_cleaned.tsv` (answer, a_mbti) 페어를 VectorDB 저장 |
+| Vector DB (local) | 임베딩된 레퍼런스 문서 및 실시간 쿼리 임베딩 검색 | 유사도 기반 검색 지원(Chroma) |
+| RAG | 전체 흐름 제어 | Document Loading -> Splitting -> Embedding -> Retriever -> Top-k 처리 순서 관리 |
+| > Document Loader | RAG에 사용할 원본 문서 로드 | Vector DB 로드 및 문서 취합 |
+| > Document Splitter | 긴 문서를 쿼리에 맞춰 한 문장 단위로 분할 | 문장 단위 검색을 위한 분할 |
+| > Embedding | 사용자 쿼리 및 분할된 문서 청크 임베딩 | `sentence-transformers/all-MiniLM-L6-v2` 모델 호출 |
+| > Retriever | 임베딩 벡터를 기반으로 유사도가 높은 문서 청크를 검색 | 코사인 유사도를 통해 계산 |
+| PromplTemplate | 선정된 문서 청크와 사용자 피드를 LLM 입력 포맷으로 변환 | 프롬프트 정의(질문, top-k 답변예시, 현재 mbti 등) |
+| LLMChain | PromptTemplate 결과를 LLM에 전달하여 MBTI 보정값 생성 | LLM 호출 및 생성 |
+| Score Parser | LLM이 응답한 텍스트를 스코어 포맷으로 파싱 | JSON 파싱 |
+| DB Updater | 파싱된 MBTI 보정값을 메인 DB에 반영 | 직접 DB 커넥션 |
+
 
 
 ## 3. 모듈 간 인터페이스 설계 (API 명세, 데이터 포맷, 통신 방식 등)
