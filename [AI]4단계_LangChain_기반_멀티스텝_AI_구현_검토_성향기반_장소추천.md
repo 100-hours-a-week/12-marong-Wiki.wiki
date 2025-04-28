@@ -1,4 +1,4 @@
-## LangChain Retrieval 기반 (함수 파라미터 입력 방식) AI 추론 흐름 설계
+## LangChain Retrieval 기반 추론 흐름 설계
 
 ### 1. 개요
 - **함수 인자(argument)** 로 직접 요청 데이터를 받아 처리하는 구조
