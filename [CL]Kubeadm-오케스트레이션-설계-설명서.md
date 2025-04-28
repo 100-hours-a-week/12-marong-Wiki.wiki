@@ -1,5 +1,12 @@
 # ☸️ 오케스트레이션 설계 설명서 (마롱 서비스 Kubernetes 마이그레이션)
 
+## Kubernetes 아키텍처
+
+![ㅁㄴㅇㄹ drawio](https://github.com/user-attachments/assets/2d845647-3ba2-4eea-b8c3-25a43bce5b1d)
+
+![k8s상세 drawio](https://github.com/user-attachments/assets/af65a2a0-fab0-4a86-b4f0-e126ae58cbef)
+
+
 ## 서비스 특성 기반의 스케일링 요구
 
 > 마롱(Marong)은 사용자들이 특정 그룹 내에서 마니또 관계를 기반으로 소셜 활동을 진행하는 서비스로, 서비스의 트래픽은 단순히 일정한 흐름을 보이는 것이 아니라 특정 이벤트 시점에 폭발적으로 증가하는 경향이 있습니다.
