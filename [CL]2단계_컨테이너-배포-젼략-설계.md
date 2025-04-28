@@ -2,7 +2,8 @@
 
 ## 0. Docker 도입 아키텍처
 
-![마롱-3tier drawio](https://github.com/user-attachments/assets/8d5c3e00-567a-4eb2-84d2-465b41e071d3)
+
+![Mallong-diagram drawio](https://github.com/user-attachments/assets/31740c63-c4c6-4fd6-b604-f0b23d0f2cfb)
 
 ---
 
