@@ -75,7 +75,7 @@
 ### Argo CD
 
 - App of Apps 패턴 사용
-- 자동/uc218동 Sync 제어
+- 자동 Sync 제어
 - Health Check 기반 롤박
 
 ### 배포 전략
@@ -137,13 +137,13 @@ terraform/
 
 | 목적        | 도구              |
 |-------------|-------------------|
-| Metrics     | Prometheus, CloudWatch |
+| Metrics     | Prometheus, Grafana, CloudWatch |
 | Logs        | Loki, EFK stack   |
 | Tracing     | Tempo, Jaeger     |
 
 ### 알림 시스템
 
-- Slack 연동
+- Discord 연동
 - AlertManager 룸 정의
 
 ---
@@ -201,7 +201,7 @@ terraform/
 
 ### 장애 대응
 
-- Prometheus Alert → Slack
+- Prometheus Alert → Discord
 - `kubectl logs` + `describe`로 1차 확인
 - 필요 시 롤백
 
