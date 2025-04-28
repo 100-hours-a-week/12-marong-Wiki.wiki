@@ -6,7 +6,7 @@
 ## 2. 각 모듈의 책임(domain) 및 기능 설명
 | 모듈 | 역할 | 핵심 기능 |
 |------|-----------|-----------|
-| Input Scheduler | 전체 파이프라인을 주기적으로 트리거 | 일정 시간마다 MBTI 업데이트 워크플로우 시작 |
+| Input Scheduler | 전체 파이프라인을 주기적으로 트리거 | 일정 시간마다 MBTI 업데이트 시작 |
 | Existing User Checker | 초기유저/기존유저 분리 | 기존유저일 경우 main DB 접근 |
 | Data Loader | 기존유저의 정보 로드 | 유저의 이정 MBTI 점수 로드 |
 | Pre-Embedding Pipeline | QnA 데이터셋을 미리 임베딩하여 vectorDB에 적재 | `Korean-MBTI-Dataset/qna_cleaned.tsv` (answer, a_mbti) 페어를 VectorDB 저장 |
@@ -30,36 +30,40 @@
 #### Request Body:
 ```
 {
-  "user_id": "string",
-  "user_feed": "string",
-  "mbti_score": {
-    "E": 40, "S": 60, "T": 55, "J": 70
-  },
-  "hobby": ["음악", "영화"]
+    "id": "user123",
+    "eiScore": 50,
+    "snScore": 50,
+    "tfScore": 50,
+    "jpScore": 50, 
+    "hobbies": ["게임", "운동"],
+    "content": "마니또에게 인사하는 미션 완료!"
 }
 ```
 
 #### Response Body:
 ```
 {
-  "updated_mbti": {
-    "E": 60, "S": 55, "T": 55, "J": 65
-  }
+  "user_id" : "user123",
+  "message" : "update_success",
+  "data" : {
+    "mbti_scores": {"e": 80, "s": 60, "t": 45, "j": 70}, 
+    "hobby": "운동",
+    "user_feed": "마니또에게 인사하는 미션 완료!"
+   }
 }
 ```
 
 ### 모듈 간 통신 포맷
 | A -> B | 데이터 형식 | 내용 |
 |------|-----------|-----------|
-| BE -> FastAPI | JSON | user_id, mbti_score, hobby, user_feed 전달 |
-| FastAPI -> MCP Server | JSON | tool 선택 |
-| MCP Server -> Embedding | String | user_feed, hobby 텍스트 전달 |
+| Input Scheduler -> Existing User Checker | JSON | id, eiScore, snScore, tfScore, jpScore, hobbies, content |
+| Existing User Checker ->...-> Embedding | JSON | id, eiScore, snScore, tfScore, jpScore, hobbies, content |
 | Embedding -> Retriever | numpy array | 임베딩된 벡터 전달 |
 | Chroma Vector DB -> Retriever | numpy array | 임베딩된 벡터 전달 |
 | Retriever -> PromptTemplate | JSON | 검색된 문장 및 MBTI 레이블 전달 |
 | PromptTemplate -> LLM Model | String | LLM 입력용 프롬프트 전달 |
 | LLM Model -> Score Parser | String | LLM 출력 결과 전달 |
-| Score Parser -> DB | JSON | 최종 MBTI 점수 업데이트 |
+| Score Parser -> main DB | JSON | 최종 MBTI 점수 업데이트 |
 
 ## 4. 모듈화로 기대되는 효과 및 장점 정리
 | 구분 | 기대 효과 |
