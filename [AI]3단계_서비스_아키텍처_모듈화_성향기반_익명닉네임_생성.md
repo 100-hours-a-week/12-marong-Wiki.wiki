@@ -2,7 +2,7 @@
 
 ## ✅ 전체 시스템 아키텍처
 
-![스크린샷 2025-04-21 134322](https://github.com/user-attachments/assets/235bc1b1-4fa2-4347-a693-f2b5c5a558df)
+<img width="354" alt="image" src="https://github.com/user-attachments/assets/d03da872-d835-4850-9b41-6211aabf045a" />
 
 
 ---
