@@ -17,7 +17,7 @@
 > - RAG 모듈 (문서로딩 -> Splitting -> Embedding -> Retriever -> Top-k)
 > - PromptTemplate -> LLM Chain -> Score Parser -> mbti 업데이트
 - 사용모델: hyperclovax-1.5b-instruct
-- 응답속도: 약 15초
+- 응답속도: 약 10초
 
 ### 장소추천
 - 업데이트된 MBTI 성향을 기반으로, 사용자 맞춤 장소 추천
