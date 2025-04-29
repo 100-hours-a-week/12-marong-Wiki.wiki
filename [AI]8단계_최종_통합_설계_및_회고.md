@@ -1,6 +1,7 @@
 ## 1. 통합 아키텍처 
 
-![최종아키택처 drawio (1)](https://github.com/user-attachments/assets/2e74a5ca-057c-493b-945b-25137c9730fb)
+![최종아키택처 drawio](https://github.com/user-attachments/assets/4a389905-4bcb-44d3-999f-a2b44985dd12)
+
 
 
 > '익명 닉네임 생성', '피드 기반 행동분석', '장소추천' 세 가지 기능을 모두 하나의 MainDB에 접근하여 수행하도록 통합한 설계
