@@ -60,8 +60,10 @@ sudo ufw allow 8080/tcp  # 백엔드 API 접근
 | 1 | 점검 페이지 표시 | SSH | `cp /var/www/html/maintenance.html /var/www/html/index.html` | ⭕️ (프론트 단기 중단 안내) |
 | 2 | 프론트엔드(Vite) 빌드 | 로컬 터미널 | `npm run build` | ❌ |
 | 3 | 백엔드(Spring JAR) 빌드 | 로컬 터미널 | `./gradlew build` | ❌ |
-| 4 | SFTP로 파일 업로드 | CLI | WAR → `/opt/tomcat/webapps/`<br>React → `/var/www/html/` | ⭕️ (프론트 단기 중단 가능) |
-| 5 | 백엔드 앱 실행 | SSH | `nohup java -jar ~/app/app.jar > ~/logs/app.log 2>&1 &` | ⭕️ (API 단기 중단 가능) |
+| 3-1 | 프론트엔드(Vite) 빌드 | SSH | `sudo apt install nginx` | ❌  |
+| 4 | SFTP로 파일 업로드 | 로컬 터미널 | sftp -i /키파일경로.pem ubuntu@EC2_PUBLIC_IP -> put path/to/file.jar | ⭕️ (프론트 단기 중단 가능) |
+| 4-1 | SFTP로 vite 파일 업로드 | 로컬 터미널 | sftp -i /키파일경로.pem ubuntu@EC2_PUBLIC_IP -> put -r dist, sudo cp -r /home/ubuntu/dist /var/www/marong | ⭕️ (프론트 단기 중단 가능) |
+| 5 | 백엔드 앱 실행 | SSH | `java -jar ~/app/app.jar` | ⭕️ (API 단기 중단 가능) |
 | 6 | 프론트엔드 배포 확인 | 브라우저 | - | ❌ |
 | 7 | AI 추론 파이프라인 테스트 | SSH + Python | `python3 ai_executor.py` | ❌ |
 | 8 | API / DB 연동 점검 | Postman / 브라우저 | GET/POST 요청 테스트 | ❌ |
@@ -78,7 +80,7 @@ sudo ufw allow 8080/tcp  # 백엔드 API 접근
 
 - [ ] 기존 Nginx 정적 파일 디렉토리 `/var/www/html` 백업 완료
   - 백업 명: `/var/www/html_backup_YYYYMMDD_HHMM`
-- [ ] 기존 Tomcat WAR 디렉토리 `/opt/tomcat/webapps/` 백업 완료
+- [ ] 기존 Tomcat JAR 디렉토리 `/opt/tomcat/webapps/` 백업 완료
   - 백업 명: `/opt/tomcat/backup_YYYYMMDD_HHMM`
 - [ ] 백업 파일 권한 및 저장 경로 확인 완료
 
@@ -137,15 +139,59 @@ sudo ufw allow 8080/tcp  # 백엔드 API 접근
 
 ### 롤백 절차
 
-#### 프론트엔드 롤백
+#### 프론트엔드 백업
+
 ```bash
-sudo rm -rf /var/www/html/*
-sudo cp -r /var/www/html_backup_YYYYMMDD_HHMM/* /var/www/html/
+cd /var/www/marong-front/
+
+# 백업
+timestamp=$(date +%Y%m%d-%H%M)
+cp -r current "backups/marong-$timestamp"
+
+# 새 버전 덮어쓰기
+rm -rf current
+mv /tmp/marong-new current
+```
+
+#### 프론트엔드 롤백
+
+```
+cd /var/www/marong-front/
+rm -rf current
+cp -r backups/marong-20240504-2100 current
+sudo systemctl reload nginx
 ```
 
 > 브라우저 새로고침으로 정상 로딩 확인
 
+#### 백엔드 백업
+
+**폴더 구조**
+
+```
+/home/ubuntu/marong-app/
+├── current.jar                # 현재 실행 중인 버전 (symlink 사용 가능)
+├── backups/
+│   ├── marong-v1.0.0.jar
+│   ├── marong-v1.1.0.jar
+│   └── marong-v1.2.0.jar
+```
+
+```
+# 새 버전 업로드 후 기존 백업
+timestamp=$(date +%Y%m%d%H%M%S)
+cp "$TARGET_DIR/current.jar" "$BACKUP_DIR/$APP_NAME-$timestamp.jar"
+
+# 현재 JAR 교체
+cp "$NEW_JAR_PATH" "$TARGET_DIR/current.jar"
+
+# 애플리케이션 재시작
+pkill -f 'java -jar'  # 기존 앱 종료
+nohup java -jar "$TARGET_DIR/current.jar" > "$TARGET_DIR/app.log" 2>&1 &
+```
+
 #### 백엔드 롤백
+
 ```bash
 # 백엔드 롤백 (JAR 파일 복구)
 cp ~/backup/app_backup_YYYYMMDD_HHMM.jar ~/app/app.jar
