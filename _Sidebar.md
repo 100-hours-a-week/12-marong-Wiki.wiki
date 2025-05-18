@@ -71,14 +71,7 @@
 
 </details>
 
-<details>
-<summary><b>Version 3</b></summary>
 
-- [1단계_BigBang방식_배포_설계]([CL]1단계_BingBang방식_배포_설계)
-- [2단계_상세과제]([CL]2단계_상세과제)
-- [3단계_상세과제]([CL]3단계_상세과제)
-
-</details>
 
 # 📚 Wiki 문서
 - [AI_WIKI](AI_WIKI)
