@@ -1,0 +1,106 @@
+## API 엔드포인트 목록
+
+| Method | 경로                | 설명                                               |
+|--------|---------------------|----------------------------------------------------|
+| POST   | /mission/generate  | **입력 난이도 이하**의 마니또 미션 생성                |
+| GET(예정) | /mission/history      | 사용자 요청 기반 마니또 미션 생성 히스토리 조회 (예정) |
+
+---
+
+## API 입/출력 형식 명세서
+
+### **Request**
+> POST /mission/generate
+```json
+{
+  "difficulty": "중"
+}
+```
+
+| 필드명        | 타입    | 필수 여부 | 설명                                |
+|---------------|---------|-----------|-------------------------------------|
+| difficulty    | string  | 필수      | 요청 난이도 ('상', '중', '하') 중 하나 |
+
+---
+
+### **Response**
+> 200 OK
+```json
+{
+  "difficulty": "중",
+  "missions": [
+    {
+      "content": "마니띠가 가장 좋아하는 개발 언어는 무엇인지 알아보기 ❤️ 🔍",
+      "difficulty": "중"
+    },
+    {
+      "content": "마니띠에게 오늘 한 가지 칭찬 쪽지로 남겨주기 📅 💌",
+      "difficulty": "하"
+    }
+  ]
+}
+```
+
+> 400 Bad Request
+```json
+{
+  "message": "invalid_request",
+  "data": null
+}
+```
+
+> 500 Internal Server Error
+```json
+{
+  "message": "internal_server_error",
+  "data": null
+}
+```
+
+---
+
+## 서비스 전체 구조 및 연동 관계
+
+**1. FastAPI 서버** (`/mission/generate`)  
+- 사용자 요청(난이도) 처리 → LLM + DB 검색 + 후처리 진행
+
+**2. ChromaDB (RAG 컨텍스트)**  
+- 미션 유사도 검색, 데이터 기반 필터링
+
+**3. LLM (HyperCLOVA-X)**  
+- 난이도 기반 조건 프롬프트로 미션 생성  
+- 요청 난이도 이하의 미션만 반환
+
+**4. 후처리 단계 (Emoji Mapping)**  
+- 이모지 자동 매핑 및 부적절 미션 필터링
+
+**5. 최종 미션 응답 반환**  
+- 난이도, 미션 내용 포함된 15개 미션 반환
+
+---
+
+## API 호출 예시 및 응답
+
+### 요청 예시
+```json
+{
+  "difficulty": "중"
+}
+```
+
+### 응답 예시
+```json
+{
+  "difficulty": "중",
+  "missions": [
+    {
+      "content": "마니띠가 가장 좋아하는 개발 언어는 무엇인지 알아보기 ❤️ 🔍",
+      "difficulty": "중"
+    },
+    {
+      "content": "마니띠에게 오늘 한 가지 칭찬 쪽지로 남겨주기 📅 💌",
+      "difficulty": "하"
+    }
+  ]
+}
+```
