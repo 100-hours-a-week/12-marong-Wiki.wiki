@@ -77,3 +77,45 @@
 
 </details>
 </details>
+
+## 🎀 피드기반 성향분석
+<details>
+<summary>기능 구현 및 개선</summary>
+
+- 기본 플로우
+- 고도화 방식(v1)
+- 고도화 방식(v2)
+</details>
+
+
+<details>
+<summary>모듈화</summary>
+
+</details>
+
+<details>
+<summary>트러블 슈팅/리팩토링</summary>
+
+</details>
+
+--
+
+## 🍥 매칭
+<details>
+<summary>기능 구현 및 개선</summary>
+
+- 기본 플로우
+- 고도화 방식(v1)
+- 고도화 방식(v2)
+</details>
+
+
+<details>
+<summary>모듈화</summary>
+
+</details>
+
+<details>
+<summary>트러블 슈팅/리팩토링</summary>
+
+</details>
