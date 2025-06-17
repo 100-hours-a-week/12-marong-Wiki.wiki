@@ -106,15 +106,11 @@
 - 기본 플로우
   - [헝가리안 알고리즘_최종 채택X](헝가리안-알고리즘_최종-채택X)
   - [OR Tools-Google PATH_CHEAPEST_ARC 방식-채택O](OR-Tools-‐-Google-PATH_CHEAPEST_ARC-방식)
+  - [MVP]
 - 고도화 방식(v1)
 - 고도화 방식(v2)
 </details>
 
-
-<details>
-<summary>모듈화</summary>
-
-</details>
 
 <details>
 <summary>트러블 슈팅/리팩토링</summary>
