@@ -115,6 +115,7 @@
 
 <details>
 <summary>트러블 슈팅/리팩토링</summary>
+
 - MVP
   - [라이브러리 수정](MVP_추가-라이브러리)
 
