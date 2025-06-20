@@ -106,6 +106,7 @@
   - [MVP](매칭-MVP)
 - 고도화 방식(v1)
 - 고도화 방식(v2)
+  - [RAG vs FineTuning](RAG-VS-FineTuning)
 </details>
 
 
