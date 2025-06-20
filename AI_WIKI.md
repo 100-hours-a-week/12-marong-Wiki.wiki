@@ -91,11 +91,6 @@
 
 
 <details>
-<summary>모듈화</summary>
-
-</details>
-
-<details>
 <summary>트러블 슈팅/리팩토링</summary>
 
 </details>
