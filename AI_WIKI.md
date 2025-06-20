@@ -95,6 +95,9 @@
 <details>
 <summary>트러블 슈팅/리팩토링</summary>
 
+- MVP
+  - [tolist 에러](tolist()-에러)
+
 </details>
 
 
