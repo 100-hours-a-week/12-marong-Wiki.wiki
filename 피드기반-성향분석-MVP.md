@@ -31,9 +31,6 @@
 > - RAG 모듈 (문서로딩 -> Splitting -> Embedding -> Retriever -> Top-k
 > - PromptTemplate -> LLM Chain -> Score Parser -> mbti 업데이트
 
-## 📍 서비스 아키텍처 다이어그램
- <img width="600" alt="스크린샷 2025-04-29 오후 8 25 00" src="https://github.com/user-attachments/assets/ad186ffa-ea3a-4889-b7f0-aa1d1650e3cd" />
-
 ### ✔️ 유저 피드 입력
 - 사용자가 마니떠 미션 수행 후 작성한 피드(텍스트) 를 DB에서 가져옴
 ```
