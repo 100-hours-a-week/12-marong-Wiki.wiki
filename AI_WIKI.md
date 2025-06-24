@@ -1,3 +1,14 @@
+## 🌰 컨벤션 및 세팅
+<details>
+<summary> 세부정보 </summary>
+
+- [컨벤션](컨벤션)
+- [개발_초기_설정](개발_초기_설정)
+- [실행_스크립트(Bash)](실행_스크립트(Bash))
+- [CPU/GPU_사용량_로깅]([CPU/GPU_사용량_로깅])
+
+</details>
+
 ## 🌀 설계 
 <details>
 <summary> 세부정보 </summary>
