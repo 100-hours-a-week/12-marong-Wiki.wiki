@@ -9,6 +9,7 @@
 
 </details>
 
+---
 ## 🌀 설계 
 <details>
 <summary> 세부정보 </summary>
@@ -16,8 +17,8 @@
 ### 📍 통합 설계
 - [서비스_인프라_확장성과_모니터링_설계]([AI]7단계_서비스_인프라_확장성과_모니터링_설계)
 - [최종_통합_설계_및_회고]([AI]8단계_최종_통합_설계_및_회고)
+</details>
 
----
 ### 📍 유저행동기반 성향분석
 <details>
 <summary>유저 피드 기반 MBTI 수치 조정</summary>
@@ -71,7 +72,6 @@
 
 </details>
 
---- 
 <details>
 <summary>통합 표</summary>
 
@@ -90,6 +90,7 @@
 
 </details>
 
+---
 ## 🎀 피드기반 성향분석
 <details>
 <summary>기능 구현 및 개선</summary>
@@ -133,5 +134,49 @@
   - [라이브러리 수정](MVP_추가-라이브러리)
   - [과거 매칭 가중치 수정](과거-매칭-가중치-수정)
   - [MBTI 정보 로드 방식](MBTI-정보-로드)
+
+</details>
+
+## 🍽️ 성향기반 장소추천
+<details>
+<summary>기능 구현 및 개선</summary>
+
+- 기본 플로우
+  - [MVP](성향기반-장소추천-MVP)
+- 고도화 방식(v1)
+  - [Data Crawling 및 Vector DB 설계](Data-Crawling-및-Vector-DB-설계)
+- 고도화 방식(v2)
+  - [Multi-Threading 적용 및 사용자 피드백 기반 유지 보수](Multi-Threading-적용-및-사용자-피드백-기반-유지-보수)
+- 고도화 방식(v3)
+  - [User Feedback Loop 설계 및 개발](User-Feedback-Loop-설계-및-개발)
+
+</details>
+
+
+<details>
+<summary>트러블 슈팅/리팩토링</summary>
+
+- MVP
+  - [장소 추천 프로그램 속도 저하 문제](장소-추천-프로그램-속도-저하-문제)
+
+</details>
+
+## 💪 미션 생성
+<details>
+<summary>기능 구현 및 개선</summary>
+
+- 기본 플로우
+  - [MVP](미션_생성)
+- 고도화 방식(v1)
+  - [사용자 피드 및 그룹 설명 LLM 반영](사용자-피드-및-그룹-설명-LLM-반영)
+
+</details>
+
+
+<details>
+<summary>트러블 슈팅/리팩토링</summary>
+
+- MVP
+  - [DB 커넥션 풀 문제 해결](Connection-Pool-문제해결)
 
 </details>
