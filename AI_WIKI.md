@@ -144,7 +144,7 @@
 - 기본 플로우
   - [MVP](성향기반-장소추천-MVP)
 - 고도화 방식(v1)
-  - [Data Crawling 및 Vector DB 설계](Data-Crawling-및-Vector-DB-설계)
+  - [Data Crawling 및 Vector DB ETL Pipeline 설계](Data-Crawling-및-Vector-DB-설계)
 - 고도화 방식(v2)
   - [Multi-Threading 적용 및 사용자 피드백 기반 유지 보수](Multi-Threading-적용-및-사용자-피드백-기반-유지-보수)
 - 고도화 방식(v3)
