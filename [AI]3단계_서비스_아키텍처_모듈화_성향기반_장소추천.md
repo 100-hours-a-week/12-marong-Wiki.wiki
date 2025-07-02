@@ -120,18 +120,17 @@ python main.py
 | `ids`       | `history__UUID` 형식의 고유 ID |
 ---
 
-### RecommendPlace (MVP: 장소 추천 모듈)
+### RecommendPlace (장소 추천 모듈)
 
-1. 사용자 MBTI 벡터 기반으로 ChromaDB에서 유사도가 높은 상위 5위 장소 리스트 반환  
-2. 내부 변수:
-   - `model`, `embedding_model`, `mbti_vector`, `query`, `latitude`, `longitude`, `max_distance`
+1. 사용자 MBTI 벡터, 선호/비선호 음식, 장소/메뉴 선호 데이터 기반으로 Chroma DB에서 유사도가 높은 상위 5위 장소 리스트 반환  
+2. 내부 주요 변수(요약):
+   - `model`, `embedding_model`, `mbti_vector`, `vibe_vector`, `menu_vector`, `chroma_client`, `lat`, `lng`, `radius_km`, `top_k`, `like_foods`, `dislike_foods`
 
 3. 모듈 활용:
    - `ExtractMBTIKeywords`: 사용자 MBTI 벡터 → 문장 생성
-   - `GetReviewEmbedding`: 장소 리뷰 → 벡터 변환
-   - `ComputeSimilarityScore`: 리뷰 벡터 vs 사용자 문장 벡터 → 유사도 계산
-   - `Haversine`: 거리 계산  
-4. 추천 점수로 장소들을 정렬하여 `recommendations_sorted` 반환
+   - `CalculateScore`: 장소에 대해 개인 성향 벡터, 평균 별점, 거리, 선호 벡터 정보 등을 정규화하여 장소 추천 점수 계산
+   - `haversine`: 거리 계산  
+4. 추천 점수로 장소들을 정렬하여 상위 5위의 장소(식당, 카페) `result` 반환
 
 ---
 
@@ -143,15 +142,15 @@ python main.py
 
 ---
 
-### ComputeSimilarityScore (MVP: 유사도 계산)
+### CalculateScore (유사도 계산)
 
-1. 사용자 성향 벡터와 장소 리뷰 벡터 간 `cosine_similarity` 계산  
+1. 사용자 성향 벡터와 장소 리뷰 벡터 간 유사도, 사용자 음식 선호/비선호 벡터와 장소 메뉴 벡터 간 유사도, 평균 별점, 거리에 대한 점수 계산  
 2. 여러 리뷰 벡터일 경우 평균 유사도 산출  
 3. 장소 추천 점수로 사용됨
 
 ---
 
-### Haversine (MVP: 거리 계산)
+### Haversine (거리 계산)
 
 1. 위도, 경도를 라디안으로 변환  
 2. Haversine 공식을 사용하여 사용자와 장소 간 거리 계산 (단위: 미터)  
@@ -159,7 +158,7 @@ python main.py
 
 ---
 
-### mbti_projector.py (MVP: MBTI 벡터 → 문장 임베딩 공간 변환)
+### mbti_projector.py (MBTI 벡터 → 문장 임베딩 공간 변환)
 
 1. 사용자 MBTI 4차원 벡터를 입력으로 받아 768차원 문장 임베딩 벡터로 투영  
 2. MLP 기반 모델 구조:  
@@ -169,36 +168,60 @@ python main.py
 ---
 
 ## 3. 모듈 간 인터페이스 설계 (API 명세, 데이터 포맷, 통신 방식 등)
-### 전체 흐름 요약
+
+### 전체 처리 흐름 요약
+
 ```
-사용자 요청 → FastAPI (/recommend/place)
-    └▶ ExtractMBTIKeywords(MBTI → 키워드)
-        └▶ MBTIProjector(MBTI → 768차원 벡터)
-    └▶ 장소 검색 (Google Maps API)
-        └▶ 각 장소 리뷰 추출
-            └▶ GetReviewEmbedding(리뷰 리스트 → 평균 벡터)
-                └▶ ComputeSimilarityScore(유사도 계산)
-                    └▶ Haversine(거리 계산)
-결과 리스트 → JSON 응답 반환
+1. Python 스크립트 실행 (ex. run_place_recommendation.py)
+    └▶ 사용자 정보 로딩 (MBTI, 음식 선호도, 위도/경도 등)
+    └▶ MBTIProjector: 4차원 MBTI 벡터 → 768차원 임베딩
+    └▶ RecommendPlace 모듈:
+        ├─ ChromaDB에서 유사 장소 검색
+        ├─ SBERT 유사도 + 평점 + 거리 계산
+        ├─ 엔트로피 기반 가중 평균 점수 산출
+        └─ ThreadPoolExecutor로 병렬 처리
+    ↓
+2. 결과 저장
+    ├─ MySQL: 추천 세션 및 추천 장소 저장
+    └─ ChromaDB: 추천 히스토리 임베딩 저장
+3. 결과 출력 (터미널 로그 또는 저장 경로 표시)
 ```
 
-### API 명세 (FastAPI 기준)
+---
 
-| Method | Endpoint            | Description           |
-|--------|---------------------|-----------------------|
-| POST   | `/recommend/place`  | 사용자에게 장소 추천 |
+### 주요 DB 저장소
 
-### 예시 JSON (POST /recommend/place)
+| 저장소       | 설명                             | 저장 데이터 종류 |
+|--------------|----------------------------------|------------------|
+| **MySQL**    | 추천 세션 및 장소 추천 내역 저장   | `PlaceRecommendationSessions`, `PlaceRecommendations` |
+| **ChromaDB** | 추천 히스토리(벡터 및 메타데이터) 저장 | `vlikes_history_collections`, `mlikes_history_collections` 등 |
 
-```json
-{
-  "user_id": "KIMSS",
-  "mbti_vector": [0.5, 0.5, 0.5, 0.5],
-  "category": "한식",
-  "latitude": 37.401115170038,
-  "longitude": 127.10625450375,
-  "max_distance": 1000
-}
+---
+
+### MySQL 저장 테이블 구성
+
+#### 1. `PlaceRecommendationSessions`
+
+| 필드명         | 타입   | 설명               |
+|----------------|--------|--------------------|
+| `id`           | int    | 세션 ID (PK)       |
+| `manitto_id`   | str    | 마니또 사용자 ID    |
+| `manittee_id`  | str    | 마니띠 사용자 ID    |
+| `week`         | int    | 주차 정보          |
+
+#### 2. `PlaceRecommendations`
+
+| 필드명         | 타입      | 설명                       |
+|----------------|-----------|----------------------------|
+| `session_id`   | int       | 추천 세션 ID (FK)          |
+| `type`         | str       | 장소 유형 (`cafe` 또는 `restaurant`) |
+| `name`         | str       | 장소 이름                  |
+| `category`     | str       | 음식 카테고리              |
+| `opening_hours`| list[str] | 운영 시간                  |
+| `address`      | str       | 주소                       |
+| `latitude`     | float     | 위도                       |
+| `longitude`    | float     | 경도                       |
+
 ```
 
 ---
@@ -207,7 +230,7 @@ python main.py
 
 ### 유지보수 용이성
 - 각 기능이 독립적인 모듈로 구현되어 있어, 특정 기능 수정 시 전체 서비스에 영향이 적음
-- 예: GetReviewEmbedding만 다른 임베딩 모델로 교체 가능
+- 예: `Recommend`
 
 ### 재사용성 향상
 - 동일한 모듈을 다른 프로젝트나 API에서도 재사용 가능
