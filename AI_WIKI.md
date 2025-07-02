@@ -49,7 +49,6 @@
 
 
 ### 📍 성향기반 익명닉네임 생성
-
 <details>
 <summary>매주 재미난 익명닉네임 생성</summary>
 
@@ -72,6 +71,8 @@
 
 </details>
 
+---
+### 📚 기능별 통합 현황
 <details>
 <summary>통합 표</summary>
 
@@ -88,9 +89,8 @@
 
 </details>
 
-</details>
-
 ---
+
 ## 🎀 피드기반 성향분석
 <details>
 <summary>기능 구현 및 개선</summary>
