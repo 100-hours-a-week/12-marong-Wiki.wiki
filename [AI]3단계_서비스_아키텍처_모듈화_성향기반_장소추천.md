@@ -1,47 +1,63 @@
 ## 1. 모듈화 적용 후 새롭게 설계된 서비스 아키텍처 다이어그램 작성
-### 장소 추천 서비스 아키텍처 다이어그램 (MVP Model)
-<img width="462" alt="스크린샷 2025-04-28 오후 7 31 41" src="https://github.com/user-attachments/assets/55501790-01c8-48de-baba-62c1792d9517" />
+### 장소 추천 서비스 아키텍처 다이어그램
+<img width="1000" alt="스크린샷 2025-07-02 오후 2 56 04" src="https://github.com/user-attachments/assets/f5e8871a-8a31-40b8-b6d5-7714946e1891" />
 
 ## 2. 각 모듈의 책임(domain) 및 기능 설명
 
-### location.py (MVP: 장소 추천 메인 API)
+### main.py (장소 추천 메인 모듈)
 ---
-FastAPI 기반으로 구성된 이 모듈은 사용자 성향과 위치 정보를 기반으로  
-맞춤형 장소를 추천하는 주요 API를 제공함  
+이 모듈은 사용자와 마니띠의 성향, 선호/비선호 음식, 위치 정보를 기반으로 맞춤형 장소를 추천하는 주요 기능을 제공함  
 
-#### 1. 입력 방식 (POST)
+#### 1. 입력 방식 (스크립트 파일 실행)
 
-**엔드포인트:** `/recommend/place`  
-**요청 방식:** `POST`
+**실행 방식**
+```
+# ChromaDB HTTPClient 실행(Port: 8001)
+python scripts/run_chroma.py
+python main.py
+```
 
 #### 입력 파라미터
 
-| 파라미터명 | 타입 | 설명 |
-|------------|------|------|
-| `id` | `str` | 사용자 식별자 |
-| `mbti_vector` | `array[int]` | 4차원 MBTI 성향 벡터 |
-| `category` | `str` | 장소 카테고리 (예: 한식, 카페 등) |
-| `latitude` | `float` | 현재 위도 |
-| `longitude` | `float` | 현재 경도 |
-| `max_distance` | `int` | 검색 반경 (기본값: 1000m)
-
----
+| 파라미터명        | 타입          | 설명 |
+|-------------------|---------------|------|
+| `id`              | `str`         | 사용자 식별자 |
+| `eiScore`         | `float`       | MBTI의 E-I 차원 점수 |
+| `snScore`         | `float`       | MBTI의 S-N 차원 점수 |
+| `tfScore`         | `float`       | MBTI의 T-F 차원 점수 |
+| `jpScore`         | `float`       | MBTI의 J-P 차원 점수 |
+| `vibe_preference` | `str`         | 사용자의 분위기(분위기 선호도) 유형 (예: 조용한, 활기찬 등) |
+| `menu_preference` | `str`         | 사용자의 메뉴 취향 키워드 |
+| `latitude`        | `float`       | 사용자 위치의 위도 |
+| `longitude`       | `float`       | 사용자 위치의 경도 |
+| `likedFoods`      | `array[str]`  | 사용자가 선호하는 음식 이름 목록 |
+| `dislikedFoods`   | `array[str]`  | 사용자가 비선호하는 음식 이름 목록 |
+----
 
 #### 2. 내부 모듈 및 모델 구성
 
-이 API는 다음과 같은 모듈 및 모델 로직을 활용:
+다음과 같은 모듈 및 모델 로직을 활용:
+- **main_tool**
+  - `get_chroma_preference`: Chroma DB 내 장소 선호 정보가 저장된 컬렉션에서 장소 선호 정보 기반영 여부를 판단하고, 사용자의 장소 분위기 선호 벡터와 메뉴 선호 벡터를 반환
+  - `build_user_input`: Chroma DB와 MySQL DB에 저장된 사용자 정보를 불러오고 추천에 활용하기 위한 데이터셋을 구축
+  - `get_mbti_avg_vector`: 사용자와 마니띠의 MBTI 벡터를 산술평균
+  - `process_pair`: 추천 결과 MySQL DB 및 Chroma DB 내 History Collection에 업로드
+  - `run_batch_recommendation`: main.py 진입점: 마니또-마니띠에 대해 장소 추천이 원활하게 이루어지는지 로그로 추적 가능
 
 - **`RecommendPlace`**  
   최종 추천 결과를 반환하는 메인 클래스
 
+- **`AverageLatLng`**
+  마니또와 마니띠의 거리를 평균하여 중간 위도, 경도를 도출하는 클래스
+
 - **`ExtractMBTIKeywords`**  
   사용자 MBTI 벡터 → 자연어 키워드 생성
 
-- **`GetReviewEmbedding`**  
-  장소 리뷰 텍스트 → 감성 임베딩 벡터화 (SBERT)
-
 - **`ComputeSimilarityScore`**  
   사용자 성향 임베딩 vs 장소 감성 임베딩 → 유사도 계산
+
+- **`GetWeekIndex`**
+  장소 추천 결과 데이터의 관리 용이성을 위한 주차 인덱스 도출(최초 기준일: 2025년 1월 6일)
 
 - **`Haversine`**  
   위도/경도 기반 거리 계산
@@ -49,31 +65,64 @@ FastAPI 기반으로 구성된 이 모듈은 사용자 성향과 위치 정보�
 - **`MBTIProjector`**  
   4D MBTI 벡터를 SBERT 문장 임베딩 공간으로 투영하는 PyTorch 모델
 
+- **`ExtractMBTIKeywords`**
+  MBTI 벡터를 임베딩하기 전 자연어 키워드로 변환하는 클래스
+
+- **`run_chroma.py`**
+  ChromaDB를 `localhost` 서버로 실행하기 위한 스크립트 파일
 ---
 
 #### 3. 결과 반환
 
-**응답 형식: JSON**
+#### MySQL (SQLAlchemy 모델 기준)
 
-```json
-{
-  "user_id": "kimss",
-  "message": "recommend_success",
-  "data": [
-    {
-      "name": "원조부안집",
-      "address": "경기도 성남시 분당구 삼평동",
-      "rating": 4.3,
-      "distance": 123.1
-    },
-    ...
-  ]
-}
-```
+| 테이블명                    | 필드명           | 타입         | 설명 |
+|-----------------------------|------------------|--------------|------|
+| `PlaceRecommendationSessions` | `id`             | `int (PK)`   | 세션 고유 ID (자동 생성) |
+|                             | `manitto_id`     | `int`        | 추천을 수행한 마니또 ID |
+|                             | `manittee_id`    | `int`        | 추천 대상 마니띠 ID |
+|                             | `week`           | `int`        | 주차 정보 (예: 1주차) |
+|                             | `created_at`     | `datetime`   | 생성 시간 (옵션 필드) |
+
+| 테이블명                | 필드명           | 타입         | 설명 |
+|-------------------------|------------------|--------------|------|
+| `PlaceRecommendations`  | `id`             | `int (PK)`   | 장소 추천 고유 ID |
+|                         | `session_id`     | `int (FK)`   | 연관된 추천 세션 ID |
+|                         | `type`           | `str`        | 장소 타입 (`restaurant`, `cafe`) |
+|                         | `name`           | `str`        | 장소 이름 |
+|                         | `category`       | `str`        | 장소 카테고리 (예: 한식, 카페/디저트 등) |
+|                         | `opening_hours`  | `str/list`   | 영업 시간 |
+|                         | `address`        | `str`        | 장소 주소 |
+|                         | `latitude`       | `float`      | 위도 |
+|                         | `longitude`      | `float`      | 경도 |
+
 ---
+
+#### ChromaDB (history 컬렉션 기준)
+
+| 메타데이터 필드명   | 타입        | 설명 |
+|---------------------|-------------|------|
+| `week`              | `int`       | 주차 정보 |
+| `user_id`           | `str`       | 현재 저장 중인 사용자 ID (manitto) |
+| `manitto_id`        | `str`       | 마니또 ID (일치) |
+| `manittee_id`       | `str`       | 마니띠 ID |
+| `place_name`        | `str`       | 장소 이름 |
+| `category`          | `str`       | 장소 카테고리 |
+| `opening_hours`     | `str/list`  | 영업 시간 |
+| `address`           | `str`       | 주소 |
+| `latitude`          | `float`     | 위도 |
+| `longitude`         | `float`     | 경도 |
+| `timestamp`         | `str` (ISO8601) | 생성 시각 (예: `"2025-07-02T14:30:00"`)
+
+| 문서 필드 | 설명 |
+|-----------|------|
+| `documents` | 장소 이름 텍스트 (예: "비눔", "마키아티 판교점" 등) |
+| `ids`       | `history__UUID` 형식의 고유 ID |
+---
+
 ### RecommendPlace (MVP: 장소 추천 모듈)
 
-1. 사용자 MBTI 벡터 기반으로 ChromaDB에서 유사도가 높은 상위 5위 장소 리스트 반환
+1. 사용자 MBTI 벡터 기반으로 ChromaDB에서 유사도가 높은 상위 5위 장소 리스트 반환  
 2. 내부 변수:
    - `model`, `embedding_model`, `mbti_vector`, `query`, `latitude`, `longitude`, `max_distance`
 
@@ -81,35 +130,42 @@ FastAPI 기반으로 구성된 이 모듈은 사용자 성향과 위치 정보�
    - `ExtractMBTIKeywords`: 사용자 MBTI 벡터 → 문장 생성
    - `GetReviewEmbedding`: 장소 리뷰 → 벡터 변환
    - `ComputeSimilarityScore`: 리뷰 벡터 vs 사용자 문장 벡터 → 유사도 계산
-   - `Haversine`: 거리 계산
+   - `Haversine`: 거리 계산  
 4. 추천 점수로 장소들을 정렬하여 `recommendations_sorted` 반환
----
-### ExtractMBTIKeywords (MVP: MBTI 벡터 → 자연어 변환)
-1. 4차원 MBTI 벡터를 분석하여 각 차원(E/I, S/N, T/F, J/P)에 대한 대표 성향 결정
-2. 각 차원에 대응되는 문장 생성
-3. 결과 예시: '매우 외향적이고 활발한, 다소 감각적이고 경험을 중시하는, 매우 논리적이고 사고를 중시하는, 계획적이고 절차를 중시하는/즉흥적이고 유연한 균형'
----
 
 ---
+
+### ExtractMBTIKeywords (MVP: MBTI 벡터 → 자연어 변환)
+1. 4차원 MBTI 벡터를 분석하여 각 차원(E/I, S/N, T/F, J/P)에 대한 대표 성향 결정  
+2. 각 차원에 대응되는 문장 생성  
+3. 결과 예시:  
+   - '매우 외향적이고 활발한, 다소 감각적이고 경험을 중시하는, 매우 논리적이고 사고를 중시하는, 계획적이고 절차를 중시하는/즉흥적이고 유연한 균형'
+
+---
+
 ### ComputeSimilarityScore (MVP: 유사도 계산)
 
-1. 사용자 성향 벡터와 장소 리뷰 벡터 간 `cosine_similarity` 계산
-2. 여러 리뷰 벡터일 경우 평균 유사도 산출
+1. 사용자 성향 벡터와 장소 리뷰 벡터 간 `cosine_similarity` 계산  
+2. 여러 리뷰 벡터일 경우 평균 유사도 산출  
 3. 장소 추천 점수로 사용됨
+
 ---
+
 ### Haversine (MVP: 거리 계산)
 
-1. 위도, 경도를 라디안으로 변환
-2. Haversine 공식을 사용하여 사용자와 장소 간 거리 계산 (단위: 미터)
+1. 위도, 경도를 라디안으로 변환  
+2. Haversine 공식을 사용하여 사용자와 장소 간 거리 계산 (단위: 미터)  
 3. `max_distance` 필터링에 활용됨
 
 ---
+
 ### mbti_projector.py (MVP: MBTI 벡터 → 문장 임베딩 공간 변환)
 
-1. 사용자 MBTI 4차원 벡터를 입력으로 받아 768차원 문장 임베딩 벡터로 투영
-2. MLP 기반 모델 구조:
-- `Linear → ReLU → Dropout → Linear → ReLU → Dropout → Linear`
+1. 사용자 MBTI 4차원 벡터를 입력으로 받아 768차원 문장 임베딩 벡터로 투영  
+2. MLP 기반 모델 구조:  
+   - `Linear → ReLU → Dropout → Linear → ReLU → Dropout → Linear`
 3. PyTorch 기반 모델이며, `.pt` 파일로부터 가중치 로딩
+
 ---
 
 ## 3. 모듈 간 인터페이스 설계 (API 명세, 데이터 포맷, 통신 방식 등)
@@ -124,10 +180,7 @@ FastAPI 기반으로 구성된 이 모듈은 사용자 성향과 위치 정보�
                 └▶ ComputeSimilarityScore(유사도 계산)
                     └▶ Haversine(거리 계산)
 결과 리스트 → JSON 응답 반환
-
 ```
-
-
 
 ### API 명세 (FastAPI 기준)
 
@@ -135,21 +188,23 @@ FastAPI 기반으로 구성된 이 모듈은 사용자 성향과 위치 정보�
 |--------|---------------------|-----------------------|
 | POST   | `/recommend/place`  | 사용자에게 장소 추천 |
 
-###  예시 JSON (POST /recommend/place)
+### 예시 JSON (POST /recommend/place)
+
 ```json
 {
-"user_id": "KIMSS",
-"mbti_vector": [0.5, 0.5, 0.5, 0.5],
-"category": "한식",
-"latitude": 37.401115170038,
-"longitude": 127.10625450375,
-"max_distance": 1000
+  "user_id": "KIMSS",
+  "mbti_vector": [0.5, 0.5, 0.5, 0.5],
+  "category": "한식",
+  "latitude": 37.401115170038,
+  "longitude": 127.10625450375,
+  "max_distance": 1000
 }
 ```
-### 테스트 실행 결과
-<img width="1000" alt="스크린샷 2025-04-19 오전 11 35 26" src="https://github.com/user-attachments/assets/15bf4301-cac2-48a8-890c-9ed2a78699fe" />
+
+---
 
 ## 4. 모듈화로 기대되는 효과 및 장점 정리
+
 ### 유지보수 용이성
 - 각 기능이 독립적인 모듈로 구현되어 있어, 특정 기능 수정 시 전체 서비스에 영향이 적음
 - 예: GetReviewEmbedding만 다른 임베딩 모델로 교체 가능
@@ -165,9 +220,12 @@ FastAPI 기반으로 구성된 이 모듈은 사용자 성향과 위치 정보�
 ### 협업 효율성
 - 여러 개발자가 모듈 단위로 역할 분담하여 병렬 개발 가능
 
+---
+
 ## 5. 모듈화된 설계의 서비스 시나리오 적합성 근거 제시
+
 ### 사용자가 다양한 장소 카테고리를 요청하는 경우
-- 사용자의 MBTI 성향과 장소의 리뷰 감성 유사도를 비교하여 개인 맞춤형 추천이 가능
+- 사용자의 MBTI 성향과 장소의 리뷰 감성 유사도를 비교하여 개인 맞춤형 추천이 가능  
 - 모듈화 구조 덕분에 카테고리별 세부 로직만 변경하면 범용 확장 가능
 
 ### 리뷰 데이터 추가/변경 대응
