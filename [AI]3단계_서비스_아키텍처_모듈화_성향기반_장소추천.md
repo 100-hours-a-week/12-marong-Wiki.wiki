@@ -26,8 +26,8 @@ python main.py
 | `snScore`         | `float`       | MBTI의 S-N 차원 점수 |
 | `tfScore`         | `float`       | MBTI의 T-F 차원 점수 |
 | `jpScore`         | `float`       | MBTI의 J-P 차원 점수 |
-| `vibe_preference` | `str`         | 사용자의 분위기(분위기 선호도) 유형 (예: 조용한, 활기찬 등) |
-| `menu_preference` | `str`         | 사용자의 메뉴 취향 키워드 |
+| `vibe_preference` | `array[float]`         | 사용자의 분위기 선호 벡터|
+| `menu_preference` | `array[float]`         | 사용자의 메뉴 취향 벡터 |
 | `latitude`        | `float`       | 사용자 위치의 위도 |
 | `longitude`       | `float`       | 사용자 위치의 경도 |
 | `likedFoods`      | `array[str]`  | 사용자가 선호하는 음식 이름 목록 |
@@ -48,7 +48,7 @@ python main.py
   최종 추천 결과를 반환하는 메인 클래스
 
 - **`AverageLatLng`**
-  마니또와 마니띠의 거리를 평균하여 중간 위도, 경도를 도출하는 클래스
+<br>마니또와 마니띠의 거리를 평균하여 중간 위도, 경도를 도출하는 클래스</br>
 
 - **`ExtractMBTIKeywords`**  
   사용자 MBTI 벡터 → 자연어 키워드 생성
@@ -57,7 +57,7 @@ python main.py
   사용자 성향 임베딩 vs 장소 감성 임베딩 → 유사도 계산
 
 - **`GetWeekIndex`**
-  장소 추천 결과 데이터의 관리 용이성을 위한 주차 인덱스 도출(최초 기준일: 2025년 1월 6일)
+<br>장소 추천 결과 데이터의 관리 용이성을 위한 주차 인덱스 도출(최초 기준일: 2025년 1월 6일)</br>
 
 - **`Haversine`**  
   위도/경도 기반 거리 계산
@@ -172,7 +172,7 @@ python main.py
 ### 전체 처리 흐름 요약
 
 ```
-1. Python 스크립트 실행 (ex. run_place_recommendation.py)
+1. Python 스크립트 실행 (ex. main.py)
     └▶ 사용자 정보 로딩 (MBTI, 음식 선호도, 위도/경도 등)
     └▶ MBTIProjector: 4차원 MBTI 벡터 → 768차원 임베딩
     └▶ RecommendPlace 모듈:
@@ -222,15 +222,13 @@ python main.py
 | `latitude`     | float     | 위도                       |
 | `longitude`    | float     | 경도                       |
 
-```
-
 ---
 
 ## 4. 모듈화로 기대되는 효과 및 장점 정리
 
 ### 유지보수 용이성
 - 각 기능이 독립적인 모듈로 구현되어 있어, 특정 기능 수정 시 전체 서비스에 영향이 적음
-- 예: `Recommend`
+- 예: `RecommendPlace`에 신규 가중치 항목 추가 용이
 
 ### 재사용성 향상
 - 동일한 모듈을 다른 프로젝트나 API에서도 재사용 가능
@@ -247,17 +245,16 @@ python main.py
 
 ## 5. 모듈화된 설계의 서비스 시나리오 적합성 근거 제시
 
-### 사용자가 다양한 장소 카테고리를 요청하는 경우
-- 사용자의 MBTI 성향과 장소의 리뷰 감성 유사도를 비교하여 개인 맞춤형 추천이 가능  
-- 모듈화 구조 덕분에 카테고리별 세부 로직만 변경하면 범용 확장 가능
+### 사용자 맞춤 추천
+- 사용자의 MBTI 성향과 장소의 리뷰 감성 유사도, 선호/비선호 음식 유사도, 장소 메타데이터, 개인 선호 정보를 반영하여 개인 맞춤형 추천이 가능
+- 향후 신규 가중치를 기획하여 `RecommendPlace` 모듈에 반영 가능
 
-### 리뷰 데이터 추가/변경 대응
-- 리뷰 처리(GetReviewEmbedding, ComputeSimilarityScore)가 분리되어 있어, 리뷰 데이터의 변화나 추가 필터링이 필요한 경우에도 유연하게 대응 가능
+### 모듈 유지 보수 용이
+- 모듈이 분리되어 있어, 유지 보수 및 버그 수정이 필요한 경우에 유연하게 대응 가능
 
 ### 다른 입력 벡터 시스템과의 호환성
-- MBTI 외에 Big Five, 사용자 클러스터링 벡터 등으로 확장 가능
+- MBTI 외에 Big Five 등 기타 개인 성향 벡터로 확장 가능
 - MBTIProjector 모듈만 교체하거나 병렬 사용 가능
 
-### 실시간 처리 및 응답
-- FastAPI 기반의 경량 REST 서버 구조로 실시간 응답이 가능하며, 병렬 처리 성능이 뛰어남
-- 장소 탐색 시 위도, 경도 + 거리 계산(Haversine)으로 필터링 정확도 향상
+### 실시간 처리 및 응답 모듈 연동 가능
+- FastAPI 기반의 경량 REST 서버 구조로 재설계하여 실시간 응답이 가능한 엔드포인트(예: `POST: /recommend/place`) 설계 가능
