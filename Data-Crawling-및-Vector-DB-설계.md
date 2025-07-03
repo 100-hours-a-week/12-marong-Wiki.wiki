@@ -256,7 +256,7 @@ menu_collection.delete(where={"링크": url})
 ```
 
 ## 📍 UPSERT
-> RDB와는 다른 점으로, 설정한 Query에 대해 데이터가 존재하면 UPDATE, 존재하지 않으면 INSERT 실행
+> RDB와는 다른 쿼리로, 설정한 Query에 대해 데이터가 존재하면 UPDATE, 존재하지 않으면 INSERT 실행
 ```
 vibelikes_collection.upsert(
         ids=[chroma_user_id],
