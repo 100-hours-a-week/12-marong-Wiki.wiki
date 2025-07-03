@@ -38,6 +38,9 @@ for url in urls:
 - 수집된 데이터를 `pandas`를 이용하여 장소 정보 데이터프레임을 생성하고 데이터 전처리
 <br></br>
 
+```
+df_reviews = pd.DataFrame(reviews)
+```
 > 데이터 전처리
 
 #### 상호명 전처리
@@ -109,15 +112,18 @@ def embed_reviews_avg(review_dict):
 df_reviews['리뷰_평균임베딩'] = df_reviews['리뷰'].apply(embed_reviews_avg)
 ```
 
+## 📍 USE DATABASE(Chroma DB 연결)
+> Chroma DB Client 객체 생성
+```
+# Chroma 클라이언트 초기화
+from chromadb import PersistentClient
+
+chroma_client = PersistentClient(path="./merged_chroma_db")
+```
 
 ## 📍 CREATE
 > Chroma DB에 신규 Collection 생성(기존에 존재하는 경우 `collection` 객체로 로드)
 ```
-from chromadb import PersistentClient
-
-# Chroma 클라이언트 초기화
-chroma_client = PersistentClient(path="./merged_chroma_db")
-
 # get_or_create_collection은 존재하지 않으면 새로 만들고, 있으면 가져옴
 vibelikes_collection = chroma_client.get_or_create_collection(name="vibelikes_collection")
 ```
