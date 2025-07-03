@@ -1,4 +1,4 @@
-## 📍 Data Crawling
+## 📍 Data Crawling - Settings
 > BeautifulSoup, Selenium을 이용하여 HTML 리소스에 포함된 장소 데이터 수집
 
 ```
@@ -35,9 +35,12 @@ for url in urls:
   print(crawler.info)
   reviews.append(crawler.info)
 ```
-- 수집된 데이터를 `pandas`를 이용하여 장소 정보 데이터프레임을 생성하고 데이터 전처리
+
 <br></br>
 
+## 📍 Data Preprocessing
+
+> 수집한 데이터를 기반으로 `pandas` 기반 데이터프레임 생성
 ```
 df_reviews = pd.DataFrame(reviews)
 ```
