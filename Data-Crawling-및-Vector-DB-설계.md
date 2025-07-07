@@ -236,6 +236,23 @@ def insert_to_chroma(
 - 배치 사이즈를 500 이하로 설정하여 INSERT 가능 한도 내에서 데이터 삽입을 진행해야 함
 - NoSQL 구조로 필드를 자유롭게 확장할 수 있음
 
+> 주의점: `documents, images, uris` 중 어느 하나를 포함하여야 INSERT 가능
+
+```python
+# 잘못된 코드
+collection.add(
+    ids=[...],
+    metadatas=[...]
+)  # documents, images, uris 중 아무것도 없음
+
+# 올바른 코드
+collection.add(
+    ids=[...],
+    metadatas=[...],
+    documents=["dummy"]  # 최소한 하나는 필수
+)
+```
+
 ## 📍 UPDATE
 > update_kwargs를 설정하여 `.update`로 데이터 업데이트 가능
 ```
