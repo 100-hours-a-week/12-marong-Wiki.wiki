@@ -98,6 +98,7 @@
 - 기본 플로우
   - [MVP](피드기반-성향분석-MVP)
 - 고도화 방식(v1)
+  - [모듈화 및 유지보수](모듈화-및-유지보수)
   - [XAI 기법](XAI-기법)
 - 고도화 방식(v2)
   - [RAG vs FineTuning](RAG-VS-FineTuning)
