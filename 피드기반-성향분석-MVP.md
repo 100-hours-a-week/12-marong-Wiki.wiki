@@ -19,11 +19,30 @@
 └── requirements.txt   # Python 패키지 목록
 ```
 
+## 📍 데이터 관리
+### ✔️ 기존/신규 유저 구분 방법
+`recs = self.user_latest_col.get(where={"user_id": int(user_id)}, limit=1, include=["metadatas"])`
+- ChromaDB의 `user_latest` collection에 해당 `user_id`로 저장된 메타데이터가 존재하면 -> 기존 유저
+- 해당 메타데이터가 존재하지 않으면 -> 신규 유저
+
+### ✔️ 기존유저
+- ChromaDB의 user_latest collection에서 
+  - `ei_score`, `sn_score`, `tf_score`, `jp_score`: 직전 저장된 MBTI 점수
+  - `hobby_name`: 취미
+- `is_new = False` 로 반환하여 기존 유저임을 명시
+
+### ✔️ 신규유저
+- ChromaDB에 기록이 없다면, 설문 결과를 조회해서 초기값으로 사용
+- `SurveyMBTI` 테이블에서 해당 `user_id`의 최신 설문 결과를 불러옴
+  -  `ei_score`, `sn_score`, `tf_score`, `jp_score` 를 초기 점수로 사용
+- `SurveyHobby` 테이블에서 취미 정보도 함께 조회
+- `is_new = True` 로 반환하여 신규 유저임을 명시함
+
+
 
 ## 📍 모델 선정 및 사용 이유
 - 사용 모델: `hyperclovax-1.5b-instruct`
 - 이유: 타 모델과 비교해보았을 때, 적은 파라미터로 높은 한국어 이해도와 빠른 추론 성능
-
 
 
 ## 📍 주요 흐름
@@ -46,10 +65,18 @@
 ```
 
 ### ✔️ RAG 기반 유사 피드 검색
-- ChromaDB에서 사용자의 피드와 유사한 피드(top-k)를 검색
-- few-shot 예시로 LLM에게 전달됨
+1. user_feed 입력 받기
+2. retriever 유사 피드 검색 (ChromaDB)
+3. 예시 피드 리스트 생성
+4. prompt 에 전달
 
 ### ✔️ LLM Chain
+1. 프롬프트 템플릿 선택
+2. 입력값 삽입하여 프롬프트 생성
+3. LLM에 프롬프트 전달
+4. LLM 응답 수신
+5. 응답 파싱(추론된 점수 및 이유 추출)
+6. 최종 결과 반환
 - core/chain.py에서 축별로 get_axis_chain() 함수가 정의
 ```
 def get_axis_chain(axis: str) -> Runnable:
