@@ -161,6 +161,13 @@
 - MVP
   - [장소 추천 프로그램 속도 저하 문제](장소-추천-프로그램-속도-저하-문제)
 
+- V1
+  - [멀티스레딩 관련 트러블 슈팅](멀티스레딩-트러블-슈팅)
+  - [.env 경로 설정 트러블 슈팅](환경변수-트러블-슈팅)
+
+- V2
+  - [Chroma DB INSERT, SELECT 인자 관련 트러블 슈팅](Chroma-DB-트러블-슈팅)
+
 </details>
 
 ## 💪 미션 생성
@@ -180,5 +187,11 @@
 
 - MVP
   - [DB 커넥션 풀 문제 해결](Connection-Pool-문제해결)
+
+- V1
+  - [tokenizer, peftmodel 설정 트러블 슈팅](tokenizer-peftmodel-설정-트러블슈팅)
+
+- V2
+  - [Langgraph 노드 관련 트러블 슈팅](langgraph-노드-트러블슈팅)
 
 </details>
