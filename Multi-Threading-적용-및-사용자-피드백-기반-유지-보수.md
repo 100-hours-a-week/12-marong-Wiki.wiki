@@ -86,6 +86,7 @@ def recommend(self, lat, lng, radius_km=10.0, top_k=5, like_foods=[], dislike_fo
 
 ```
 # 시그모이드 함수
+
 import math
 def sigmoid(x):
     return 1 / (1 + math.exp(-x))
@@ -93,6 +94,7 @@ def sigmoid(x):
 
 ```
 # 가우시안 함수
+
 import math
 def gaussian_similarity(a, b, sigma=1.0):
     diff = a - b
