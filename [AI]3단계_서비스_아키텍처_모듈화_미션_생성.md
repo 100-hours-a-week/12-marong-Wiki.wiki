@@ -2,22 +2,7 @@
 
 ### 마니또 미션 생성 서비스 아키텍처 다이어그램
 
-```
-사용자 쿼리 or 그룹 피드 기반 콘텐츠
-    + 그룹 설명 텍스트
-        ↓
-ChromaDB 유사 예시 검색
-        ↓
-LLM 미션 생성 (LangChain + HuggingFace)
-        ↓
-문장 정제 및 난이도 분류
-        ↓
-중복 제거 (SBERT + DBSCAN)
-        ↓
-이모지 부착 및 필터링
-        ↓
-최종 미션 DB 저장
-```
+<img width="600" height="700" alt="스크린샷 2025-07-11 오후 11 41 40" src="https://github.com/user-attachments/assets/ab85cb83-a091-4663-b90d-dd8512781296" />
 
 ---
 
