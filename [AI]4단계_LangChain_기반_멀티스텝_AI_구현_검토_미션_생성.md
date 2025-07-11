@@ -45,17 +45,29 @@ graph TD
 ## 4. 실행 예시 (요약)
 
 ```python
-from mission_generator.generate import build_graph_executor
+# 초기 state 구성
+        initial_state = {
+            "attempt": 0,
+            "difficulty_idx": 0,
+            "difficulty_order": ["상", "중", "하"],
+            "current_diff": "상",
+            "mid_output": [],
+            "final_output": {"상": [], "중": [], "하": []},
+            "target_counts": {"상": 0, "중": 3, "하": 0},
+            "clean_tool": CleanMission(),
+            "emoji_generator": EmojiGen(),
+            "sbert_model": sbert_model,
+            "hated_mission_collection": hated_mission_collection,
+            "mission_collection": mission_collection,
+            "contents": contents,
+            "group_description": g_desc,
+            "user_query": None,
+            "random_queries": RANDOM_QUERIES,
+            "gen_llm_chain": gen_llm_chain,
+            "eval_llm_chain": eval_llm_chain
+        }
 
-executor = build_graph_executor()
-
-result = executor.invoke({
-    "group_id": "g-1234",
-    "difficulty": "중",
-})
-
-for mission in result["missions"]:
-    print(mission["text"], mission["score"])
+        result = mission_graph.invoke(initial_state, config={"recursion_limit": 200})
 ```
 
 ---
