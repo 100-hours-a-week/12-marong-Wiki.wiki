@@ -168,6 +168,9 @@
 - V2
   - [Chroma DB INSERT, SELECT 인자 관련 트러블 슈팅](Chroma-DB-트러블-슈팅)
 
+- V3
+  - [서비스 안정성을 위해 완전 동기 방식으로 전환](장소추천-동기방식-전환)
+
 </details>
 
 ## 💪 미션 생성
@@ -178,6 +181,10 @@
   - [MVP](미션_생성)
 - 고도화 방식(v1)
   - [사용자 피드 및 그룹 설명 LLM 반영](사용자-피드-및-그룹-설명-LLM-반영)
+- 고도화 방식(v2)
+  - [LangGraph 기반 Refactoring](LangGraph-기반-Refactoring)
+- 고도화 방식(v3)
+  - [LangGraph 기반 LLM as a judge 도입](LangGraph-기반-LLM-as-a-judge-도입)
 
 </details>
 
@@ -193,5 +200,8 @@
 
 - V2
   - [Langgraph 노드 관련 트러블 슈팅](langgraph-노드-트러블슈팅)
+
+- V3
+  - [VRAM 초과 문제 관련 트러블 슈팅](VRAM-초과-트러블슈팅)
 
 </details>
