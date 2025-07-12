@@ -160,14 +160,11 @@
 
 - MVP
   - [장소 추천 프로그램 속도 저하 문제](장소-추천-프로그램-속도-저하-문제)
-
 - V1
   - [멀티스레딩 관련 트러블 슈팅](멀티스레딩-트러블-슈팅)
   - [.env 경로 설정 트러블 슈팅](환경변수-트러블-슈팅)
-
 - V2
   - [Chroma DB INSERT, SELECT 인자 관련 트러블 슈팅](Chroma-DB-트러블-슈팅)
-
 - V3
   - [서비스 안정성을 위해 완전 동기 방식으로 전환](장소추천-동기방식-전환)
 
@@ -194,14 +191,31 @@
 
 - MVP
   - [DB 커넥션 풀 문제 해결](Connection-Pool-문제해결)
-
 - V1
   - [tokenizer, peftmodel 설정 트러블 슈팅](tokenizer-peftmodel-설정-트러블슈팅)
-
 - V2
   - [Langgraph 노드 관련 트러블 슈팅](langgraph-노드-트러블슈팅)
-
 - V3
   - [VRAM 초과 문제 관련 트러블 슈팅](VRAM-초과-트러블슈팅)
+
+</details>
+
+## 🤖 디스코드 기반 고객센터 챗봇
+<details>
+<summary>기능 구현 및 개선</summary>
+
+- 기본 플로우
+  - [마롱이 MVP](디스코드-챗봇-마롱이)
+- 고도화 방식(v1)
+  - [마롱이 V1-LangGraph 기반 리팩토링](챗봇-리팩토링-LangGraph)
+
+</details>
+
+
+<details>
+<summary>트러블 슈팅/리팩토링</summary>
+
+- MVP
+  - [챗봇 응답 채널 변경](챗봇-응답-채널-변경)
 
 </details>
