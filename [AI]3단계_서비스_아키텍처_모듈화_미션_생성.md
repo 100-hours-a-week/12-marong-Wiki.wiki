@@ -6,139 +6,81 @@
 
 ---
 
-## 2. 각 모듈의 책임(domain) 및 기능 설명
+## 2. 주요 모듈별 책임 정리
 
-### main.py (MVP: 마니또 미션 생성 메인 실행 파일)
----
-- 명시된 난이도 비율에 따라 쿼리를 구성하고,
-- 그룹 설명 및 피드 콘텐츠 기반으로 LLM Prompt 구성
-- 전체 파이프라인을 호출하고, 결과를 DB에 저장
+### LangGraph 플로우
 
----
-
-### core/clova_inference.py (MVP: 미션 생성 핵심 파이프라인)
-
-- `ClovaInference` 클래스
-- ChromaDB 기반 유사 예시 검색 수행
-- Prompt 생성 → LangChain 기반 LLM 호출
-- 미션 후처리 전단계까지 통합 관리
+- **`check_completion_node`**: 난이도별 생성 완료 여부 판단
+- **`select_query_node`**: 난이도별 쿼리 랜덤 선택
+- **`rag_node`**: ChromaDB에서 유사 예시 검색
+- **`generate_mission_node`**: LangChain + HyperCLOVA-X 기반 미션 생성
+- **`postprocess_node`**: 미션 정제, 이모지 부착, 난이도 분류, 중복 제거 포함
+- **`eval_node`**: EXAONE 기반 LLM으로 생성된 미션 평가
+- **`update_state_node`**: 다음 난이도 이동 또는 추가 생성 시도 조정
 
 ---
 
-### postprocess/clean_mission.py
+## 3. 주요 모델 및 리소스
 
-- `CleanMission` 클래스
-- 부적절 표현, 규칙 위반 미션 제거
-- 마니띠 방/집 언급, 구체 정보 포함 문장 필터링
-
----
-
-### postprocess/difficulty_classify.py
-
-- `DiffiClassify` 클래스
-- SBERT 임베딩 → Logistic Regression 기반 난이도 분류기
-- 미션을 상/중/하 중 하나로 자동 태깅
+- `HyperCLOVA-X 1.5B` + LoRA (생성 모델)
+- `Exaone 2.4B` (평가 모델)
+- `SBERT` (유사도 측정 및 DBSCAN 클러스터링)
+- `ChromaDB` (`mission_collection`, `hated_mission_collection`)
 
 ---
 
-### postprocess/emoji_gen.py
+## 4. 입력 및 실행 예시
 
-- `EmojiGen` 클래스
-- 각 미션 문장에 랜덤 이모지 부착
-- 난이도에 따라 이모지 세트 차등 적용
-
----
-
-### postprocess/dbscan.py (내부)
-
-- SBERT 임베딩 기반 DBSCAN 군집화
-- 미션 간 유사도 계산 후 **중복 제거**
-
----
-
-### LangChain + HuggingFace Pipeline
-
-- 프롬프트 기반 LLM 생성 수행
-- HyperCLOVA-X 또는 Polyglot 기반 사전 학습 모델 활용
-
----
-
-## 3. 모듈 간 인터페이스 설계 (실행 흐름 및 데이터 포맷)
-
-### 전체 흐름 요약
-
-```
-main.py 실행
-    └▶ 그룹 설명 + 쿼리 → Prompt 구성
-        └▶ ClovaInference(유사 예시 검색 + LLM 생성)
-            └▶ CleanMission(부적절 필터링)
-            └▶ DiffiClassify(난이도 분류)
-            └▶ DBSCAN(중복 제거)
-            └▶ EmojiGen(이모지 부착)
-                ↓
-            DB 저장
-```
-
----
-
-### 실행 입력 예시
+### 초기 상태 예시 (`initial_state`)
 
 ```python
-query_config = {
-    "상": 0,
-    "중": 5,
-    "하": 5
+initial_state = {
+    "attempt": 0,
+    "difficulty_idx": 0,
+    "difficulty_order": ["상", "중", "하"],
+    "current_diff": "상",
+    "mid_output": [],
+    "final_output": {"상": [], "중": [], "하": []},
+    "target_counts": {"상": 0, "중": 3, "하": 0},
+    "clean_tool": CleanMission(),
+    "emoji_generator": EmojiGen(),
+    "sbert_model": sbert_model,
+    "hated_mission_collection": hated_mission_collection,
+    "mission_collection": mission_collection,
+    "contents": [[피드 상],[피드 중],[피드 하]],
+    "group_description": "ex) 마포구 외향적인 대학생들",
+    "user_query": None,
+    "random_queries": RANDOM_QUERIES,
+    "gen_llm_chain": gen_llm_chain,
+    "eval_llm_chain": eval_llm_chain
 }
-group_id = 1
 ```
 
----
-
-### 결과 저장 예시
+### 결과 포맷
 
 ```python
-[
-  {
-    "group_id": 1,
-    "week": 3,
-    "content": "마니띠에게 프로그래밍 관련 이모지 보내기 💻🎯",
-    "difficulty": "중"
-  },
-  ...
-]
+final_output = {
+    "상": [("💻 마니띠에게 코드 관련 이모지 보내기", "마니띠에게 프로그래밍 관련 이모지 보내기")],
+    "중": [...],
+    "하": [...]
+}
 ```
 
 ---
 
-## 4. 모듈화로 기대되는 효과 및 장점 정리
+## 5. 모듈화 설계 장점
 
-### 유지보수 용이성
-- 각 기능이 모듈로 분리되어 있어 특정 기능 수정 시 전체 영향 최소화
-- 예: DiffiClassify만 교체해도 난이도 판단 개선 가능
-
-### 재사용성 향상
-- ClovaInference, CleanMission 등은 다른 생성 시스템에도 재활용 가능
-- ChromaDB + SBERT 구조는 장소 추천, FAQ 응답 등 다용도 가능
-
-### 🧪 테스트 및 디버깅 편의성
-- 각 모듈 단위로 테스트 가능
-- 필터링 실패/과적합 문제 발생 시 해당 모듈만 점검 가능
-
-### 협업 효율성
-- Prompt 구성 / 후처리 / DB 저장을 모듈로 분리하여 팀 내 병렬 개발 용이
+- LangGraph 플로우로 상태 관리 자동화
+- LLM 생성과 평가 파이프라인 통합
+- 중복 제거, 난이도 분류, 클린 필터 모두 재사용 가능
+- 난이도별 자동 생성 및 할당 수 조정 가능
+- 후처리와 평가가 통합되어 품질 필터링 강화
 
 ---
 
-## 5. 모듈화된 설계의 서비스 시나리오 적합성 근거 제시
+## 6. 향후 확장 가능성
 
-### 그룹별 주차별 맞춤형 미션 자동화
-- 매주 새로운 피드 및 설명 기반으로 맞춤 미션 생성 가능
-
-### 쿼리 세트 변경 대응
-- config.py에서 쿼리 키워드 집합만 수정하면 자동 반영
-
-### 유저 피드백 기반 구조 확장
-- 향후 미션 성공률/선호도 DB 저장 시, 각 모듈을 강화 또는 교체 가능
-
-### 생성 품질 개선 실험 용이
-- Prompt 조정 / SBERT 교체 / 이모지 세트 조정 등 실험별 분리 테스트 가능
+- 평가 기준 다양화: 일관성/창의성/수행가능성 등 점수별 분석 가능
+- 피드백 기반 hated_mission_collection 강화 가능
+- Web UI 또는 Discord와 연동하여 자동 미션 생성 주기 설정 가능
+- 쿼리 전략, 평가 기준, 이모지 세트 분리로 A/B 테스트 가능
