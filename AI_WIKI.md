@@ -200,7 +200,7 @@
 
 </details>
 
-## 🤖 디스코드 기반 고객센터 챗봇
+## 🤖 고객센터 챗봇
 <details>
 <summary>기능 구현 및 개선</summary>
 
