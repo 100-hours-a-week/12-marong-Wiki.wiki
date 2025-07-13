@@ -341,3 +341,6 @@ ef eval_node(state):
 - 별도 비용이 들지 않으며 GPU 기반 파이프라인에서 원활하게 작동할 수 있음
 
 **따라서 EXAONE을 마니또 미션 평가용 LLM으로 최종 선정.**
+
+---
+## ✔️ 참고 링크: https://tech.kakao.com/posts/690
