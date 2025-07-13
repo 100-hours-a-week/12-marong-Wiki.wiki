@@ -343,4 +343,6 @@ ef eval_node(state):
 **따라서 EXAONE을 마니또 미션 평가용 LLM으로 최종 선정.**
 
 ---
-## ✔️ 참고 링크: https://tech.kakao.com/posts/690
+## ✔️ 참고 링크
+
+https://tech.kakao.com/posts/690
