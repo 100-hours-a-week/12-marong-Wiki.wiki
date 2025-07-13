@@ -162,9 +162,11 @@
 
 - MVP
   - [장소 추천 프로그램 속도 저하 문제](장소-추천-프로그램-속도-저하-문제)
+  - [Chroma DB HTTPClient 방식 연결](Chroma-DB-HTTPClient)
 - V1
   - [멀티스레딩 관련 트러블 슈팅](멀티스레딩-트러블-슈팅)
   - [.env 경로 설정 트러블 슈팅](환경변수-트러블-슈팅)
+  - [Chroma DB Nohup 방식 실행](Chroma-DB-Nohup)
 - V2
   - [Chroma DB INSERT, SELECT 인자 관련 트러블 슈팅](Chroma-DB-트러블-슈팅)
 - V3
@@ -183,7 +185,7 @@
 - 고도화 방식(v2)
   - [LangGraph 기반 Refactoring](LangGraph-기반-Refactoring)
 - 고도화 방식(v3)
-  - [LangGraph 기반 LLM as a judge 도입](LangGraph-기반-LLM-as-a-judge-도입)
+  - [Chatbot Arena 실험 및 LLM as a judge 도입](LangGraph-기반-LLM-as-a-judge-도입)
 
 </details>
 
