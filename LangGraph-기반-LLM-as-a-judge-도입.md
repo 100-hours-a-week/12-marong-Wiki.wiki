@@ -30,7 +30,7 @@
 ## ✔️ VRAM 사용량
 | 모델명              | 파라미터 수              | VRAM 사용량 (추정)       |
 |-------------------|------------------------|-------------------------|
-| EXAONE 2.4B (Instruct / Deep) | 2.4B                   | ≈ 4 GB (FP16)          |
+| EXAONE 2.4B (Instruct) | 2.4B                   | ≈ 4 GB (FP16)          |
 | GPT‑4o (API)       | Closed‑source (API)    | 0 GB (로컬 없음)        |
 | Qwen 1.5B          | 1.5B                   | ≈ 4–6 GB (FP16)         |
 | JudgeLM 7B         | 7B                     | ≈ 14–16 GB (FP16)       |
