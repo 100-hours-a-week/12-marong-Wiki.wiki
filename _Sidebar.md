@@ -22,10 +22,16 @@
 # Plan
 
 - [기획서](Proposal)
-- [BE: 설계서](BE_bp)
-- [FE: 설계서](FE_bp)
-- [AI: 설계서](AI_bp)
-- [CL: 설계서](CL_bp)
+
+<details>
+<summary><b>설계서</b></summary>
+
+- [설계서: Backend](BE_bp)
+- [설계서: Frontend](FE_bp)
+- [설계서: AI](AI_bp)
+- [설계서: Cloud](CL_bp)
+
+</details>
 
 ---
 
