@@ -9,7 +9,6 @@
 - [Branch 전략](Branch)
 - [Commit/PR 컨벤션](Commit/PR_Convention)
 
----
 <details>
 <summary><b>Code Convention</b></summary>
 
@@ -25,7 +24,6 @@
 
 - [기획서](Proposal)
 
----
 <details>
 <summary><b>설계서</b></summary>
 
