@@ -35,7 +35,7 @@
 </details>
 
 ---
-# Plan
+# Meeting
 
 - [회의록](Meet_log)
 - [PM 미팅](PM_Meet_log)
