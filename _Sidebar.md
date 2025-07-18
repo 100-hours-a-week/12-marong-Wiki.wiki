@@ -27,10 +27,43 @@
 <details>
 <summary><b>설계서</b></summary>
 
-- [설계서: Backend](BE_bp)
-- [설계서: Frontend](FE_bp)
-- [설계서: AI](AI_bp)
-- [설계서: Cloud](CL_bp)
+<br>
+
+<details>
+<summary><b>BE</b></summary>
+
+- [V1](BE_설계_V1)
+- [V2](BE_설계_V2)
+- [V3](BE_설계_V3)
+
+</details>
+
+<details>
+<summary><b>FE</b></summary>
+
+- [V1](FE_설계_V1)
+- [V2](FE_설계_V2)
+- [V3](FE_설계_V3)
+
+</details>
+
+<details>
+<summary><b>AI</b></summary>
+
+- [V1](AI_설계_V1)
+- [V2](AI_설계_V2)
+- [V3](AI_설계_V3)
+
+</details>
+
+<details>
+<summary><b>Cloud</b></summary>
+
+- [V1](Cloud_설계_V1)
+- [V2](Cloud_설계_V2)
+- [V3](Cloud_설계_V3)
+
+</details>
 
 </details>
 
