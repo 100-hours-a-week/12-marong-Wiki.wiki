@@ -21,27 +21,6 @@
 - [유저](유저_ts)
 - [UI/UX](UI/UX_ts)
 
-</details>
-
-<details>
-<summary><b>V2</b></summary>
-
-- [BE](BE_V2)
-- [FE](FE_V2)
-- [AI](AI_V2)
-- [Cloud](Cloud_V2)
-
-</details>
-
-<details>
-<summary><b>V3</b></summary>
-
-- [BE](BE_V3)
-- [FE](FE_V3)
-- [AI](AI_V3)
-- [Cloud](Cloud_V3)
-
-</details>
 
 ---
 # Rules
