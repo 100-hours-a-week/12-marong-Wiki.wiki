@@ -35,6 +35,14 @@
 </details>
 
 ---
+# Plan
+
+- [회의록](Meet_log)
+- [PM 미팅](PM_Meet_log)
+- [PL 미팅](PL_Meet_log)
+- [타운홀 미팅](Town_Meet_log)
+
+---
 
 # Record
 <details>
