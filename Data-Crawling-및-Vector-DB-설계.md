@@ -62,59 +62,6 @@ def extract_avg_rating(review_data):
 df_reviews['평균별점'] = df_reviews['리뷰'].apply(extract_avg_rating)
 ```
 
-#### 리뷰 데이터 정제 및 평균 임베딩
-```
-# 모델 로드
-model = SentenceTransformer('snunlp/KR-SBERT-V40K-klueNLI-augSTS')
-
-# 불용어 리스트
-stopwords = set(['것', '정말', '좀', '너무', '매우', '입니다', '하는', '하고'])
-
-# 단어 반복 줄이기
-def reduce_repeated_words(text):
-    return re.sub(r'(\b\w+)\1{1,}', r'\1', text)
-
-# 한국어 텍스트 클린 함수
-def clean_korean_text(text):
-    if not text:
-        return ''
-    text = emoji.replace_emoji(text, replace='')
-    text = re.sub(r'[^가-힣\s]', '', text)
-    text = reduce_repeated_words(text)
-    words = text.split()
-    words = [word for word in words if word not in stopwords]
-    return ' '.join(words)
-
-# 리뷰 평균 임베딩 함수
-def embed_reviews_avg(review_dict):
-    try:
-        review_texts = []
-        for review_info in review_dict.values():
-            content = review_info.get('리뷰 내용', '')
-            if content and content != '리뷰 없음':
-                cleaned_content = clean_korean_text(content.strip())  # 여기 추가
-                if cleaned_content:  # 전처리 후에도 내용이 남아있을 때만
-                    print(cleaned_content)
-                    review_texts.append(cleaned_content)
-
-        if not review_texts:
-            return None
-
-        embeddings = []
-        for text in review_texts:
-            prompt = f"이 리뷰가 묘사하는 분위기를 임베딩하세요: {text}"
-            emb = model.encode(prompt)
-            embeddings.append(emb)
-
-        avg_embedding = np.mean(embeddings, axis=0)
-        return avg_embedding.tolist() # 리스트로 변환해서 저장
-    except Exception as e:
-        return None
-
-# 적용
-df_reviews['리뷰_평균임베딩'] = df_reviews['리뷰'].apply(embed_reviews_avg)
-```
-
 ## 📍 USE DATABASE(Chroma DB 연결)
 > Chroma DB Client 객체 생성
 ```
@@ -134,103 +81,43 @@ vibelikes_collection = chroma_client.get_or_create_collection(name="vibelikes_co
 ## 📍 INSERT
 > Chroma DB에 Collection 내 데이터 업로드
 ```
-import os
-import pandas as pd
-import numpy as np
-import ast
-import chromadb
-from chromadb.config import Settings
-import torch.nn.functional as F
-import torch
-from typing import Optional
+for idx, row in df.iterrows():
+    review_emb = row['리뷰_평균임베딩']
+    menu_emb = row['메뉴_임베딩']
 
-# 벡터 정규화 함수
-def normalize_vector(vec):
-    return F.normalize(torch.tensor(vec, dtype=torch.float32), dim=0).tolist()
+    if review_emb is not None and menu_emb is not None:
+        valid_documents.append(row['상호명'])
+        valid_review_embs.append(normalize_vector(review_emb))
+        valid_menu_embs.append(normalize_vector(menu_emb))
 
-# 메인 함수
-def insert_to_chroma(
-    df: Optional[pd.DataFrame] = None,
-    csv_path: Optional[str] = None,
-    chroma_path: str = "./chroma_db",  # 크로마 경로를 외부에서 입력받음
-    batch_size: int = 500,
-    chroma_client: Optional[chromadb.Client] = None,
-    review_collection=None,
-    menu_collection=None,
-    history_collection=None
-):
-    # CSV 파일 또는 DataFrame 중 하나 사용
-    if df is None:
-        if csv_path is None:
-            raise ValueError("CSV 경로 또는 DataFrame 둘 중 하나는 반드시 제공되어야 합니다.")
-        df = pd.read_csv(csv_path)
-
-    # Chroma client 생성
-    if chroma_client is None:
-        chroma_client = chromadb.PersistentClient(
-            path=chroma_path,
-            settings=Settings(anonymized_telemetry=False)
-        )
-
-    # 컬렉션 연결 또는 생성
-    if review_collection is None:
-        review_collection = chroma_client.get_or_create_collection(name="review_collection")
-    if menu_collection is None:
-        menu_collection = chroma_client.get_or_create_collection(name="menu_collection")
-    if history_collection is None:
-        history_collection = chroma_client.get_or_create_collection(name="recommendation_history")
-
-    print("Chroma 컬렉션 연결 완료")
-
-    # df['리뷰_평균임베딩'] = df['리뷰_평균임베딩'].apply(parse_embedding)
-    # df['메뉴_임베딩'] = df['메뉴_임베딩'].apply(parse_embedding)
-
-    # 유효 데이터만 필터링
-    valid_documents, valid_review_embs, valid_menu_embs, valid_metadatas, valid_ids = [], [], [], [], []
-
-    for idx, row in df.iterrows():
-        review_emb = row['리뷰_평균임베딩']
-        menu_emb = row['메뉴_임베딩']
-
-        if review_emb is not None and menu_emb is not None:
-            valid_documents.append(row['상호명'])
-            valid_review_embs.append(normalize_vector(review_emb))
-            valid_menu_embs.append(normalize_vector(menu_emb))
-
-            metadata = {
-                "상호명": row.get('상호명', ''),
-                "대표카테고리": row.get('대표_카테고리', ''),
-                "메인_메뉴": row.get('메인_메뉴_형태', ''),
-                "주소": row.get('주소', ''),
-                "평균별점": row.get('평균별점', ''),
-                "영업시간": row.get('영업시간_요약', ''),
-                "위도": row.get('위도', ''),
-                "경도": row.get('경도', ''),
-                "링크": row.get('url', '')
+        metadata = {
+            "상호명": row.get('상호명', ''),
+            "대표카테고리": row.get('대표_카테고리', ''),
+            ...(중략)
             }
             valid_metadatas.append(metadata)
             valid_ids.append(f"store_{idx}")
 
-    # 배치 업로드 함수
-    def add_to_chroma_in_batches(collection, documents, embeddings, metadatas, ids):
-        for i in range(0, len(documents), batch_size):
-            collection.add(
-                documents=documents[i:i+batch_size],
-                embeddings=embeddings[i:i+batch_size],
-                metadatas=metadatas[i:i+batch_size],
-                ids=ids[i:i+batch_size]
-            )
-            print(f"Batch {i // batch_size + 1} added to '{collection.name}'")
+# 배치 업로드 함수
+def add_to_chroma_in_batches(collection, documents, embeddings, metadatas, ids):
+    for i in range(0, len(documents), batch_size):
+        collection.add(
+            documents=documents[i:i+batch_size],
+            embeddings=embeddings[i:i+batch_size],
+            metadatas=metadatas[i:i+batch_size],
+            ids=ids[i:i+batch_size]
+        )
+        print(f"Batch {i // batch_size + 1} added to '{collection.name}'")
 
-    # 실제 업로드 실행
-    add_to_chroma_in_batches(review_collection, valid_documents, valid_review_embs, valid_metadatas, valid_ids)
-    add_to_chroma_in_batches(menu_collection, valid_documents, valid_menu_embs, valid_metadatas, valid_ids)
+# 실제 업로드 실행
+add_to_chroma_in_batches(review_collection, valid_documents, valid_review_embs, valid_metadatas, valid_ids)
+add_to_chroma_in_batches(menu_collection, valid_documents, valid_menu_embs, valid_metadatas, valid_ids)
 
-    # 완료 출력
-    print("업로드 완료")
-    print("리뷰 컬렉션 문서 수:", review_collection.count())
-    print("메뉴 컬렉션 문서 수:", menu_collection.count())
-    print("히스토리 컬렉션 문서 수:", history_collection.count())
+# 완료 출력
+print("업로드 완료")
+print("리뷰 컬렉션 문서 수:", review_collection.count())
+print("메뉴 컬렉션 문서 수:", menu_collection.count())
+print("히스토리 컬렉션 문서 수:", history_collection.count())
 ```
 - 임베딩 벡터 INSERT 시 컬렉션 내 기존 벡터의 차원과 동일하게 진행해야 함(가급적 같은 임베딩 모델을 사용하는 것을 권장)
 - 배치 사이즈를 500 이하로 설정하여 INSERT 가능 한도 내에서 데이터 삽입을 진행해야 함
@@ -347,19 +234,7 @@ for idx, row in df_reviews.iterrows():
         
 print(f"업데이트 문서 수: {updated_count}")           
 ```
-
-#### 업데이트되지 않은 장소 데이터는 DELETE 처리
-```
-# 크로마DB에서 전체 문서의 id, 메타데이터 불러오기
-all_docs = review_collection.get(include=['metadatas'])
-
-# 크로마DB에 있는 url 목록
-chromadb_urls = [meta.get('링크', '').strip() for meta in all_docs['metadatas']]
-# 삭제해야 할 url = chroma에는 있는데, updated_url에는 없는 것
-urls_to_delete = set(chromadb_urls) - updated_url
-print("삭제할 url:", urls_to_delete)
-print(len(urls_to_delete), "개 url 삭제 예정")
-```
+...(중략)
 
 ```
 delete_count = 0
