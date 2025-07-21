@@ -53,13 +53,6 @@
 
 </details>
 
-<details>
-<summary><b>V3</b></summary>
-
-  - [서비스 안정성을 위해 완전 동기 방식으로 전환](장소추천-동기방식-전환)
-
-</details>
-
 ---
 
 ## 단계별 과제
