@@ -1,32 +1,67 @@
-## Architecture
 
-<img width="900" height="600" alt="461369318-f5e8871a-8a31-40b8-b6d5-7714946e1891" src="https://github.com/user-attachments/assets/88fa8c2f-8805-41d7-af6a-eb92a15e28aa" />
+## Basic Architecture
+
+<img width="900" height="500" alt="461369318-f5e8871a-8a31-40b8-b6d5-7714946e1891" src="https://github.com/user-attachments/assets/88fa8c2f-8805-41d7-af6a-eb92a15e28aa" />
+
+- MBTI, 선호 음식 정보, 현재 위치 등 사용자 프로필 기반으로 마니또와 마니띠가 함께 방문할 장소를 추천하는 시스템
+- Chroma DB 내 Dense Vector(Vibe Embedding vector, Menu Vector) 및 MetaDatas 활용
+- 추천 결과는 Backend DB(MySQL DB)에 삽입하여 사용자에게 표시
 
 ---
+
 ## Improvments
 
 <details>
 <summary><b>V1</b></summary>
 
-- [링크](https://github.com)
+  - [Data Crawling 및 Vector DB ETL Pipeline 설계](Data-Crawling-및-Vector-DB-설계)
 
 </details>
 
 <details>
 <summary><b>V2</b></summary>
 
-- [링크](https://github.com)
+  - [Multi-Threading 적용 및 사용자 피드백 기반 유지 보수](Multi-Threading-적용-및-사용자-피드백-기반-유지-보수)
 
 </details>
 
 <details>
 <summary><b>V3</b></summary>
 
-- [링크](https://github.com)
+  - [User Feedback Loop 설계 및 개발](User-Feedback-Loop-설계-및-개발)
 
 </details>
 
 ---
+## Trouble Shooting
+
+<details>
+<summary><b>V1</b></summary>
+
+  - [장소 추천 프로그램 속도 저하 문제](장소-추천-프로그램-속도-저하-문제)
+  - [Chroma DB HTTPClient 방식 연결](Chroma-DB-HTTPClient)
+  - [멀티스레딩 관련 트러블 슈팅](멀티스레딩-트러블-슈팅)
+  - [.env 경로 설정 트러블 슈팅](환경변수-트러블-슈팅)
+  - [Chroma DB Nohup 방식 실행](Chroma-DB-Nohup)
+
+</details>
+
+<details>
+<summary><b>V2</b></summary>
+
+  - [Chroma DB INSERT, SELECT 인자 관련 트러블 슈팅](Chroma-DB-트러블-슈팅)
+
+</details>
+
+<details>
+<summary><b>V3</b></summary>
+
+  - [서비스 안정성을 위해 완전 동기 방식으로 전환](장소추천-동기방식-전환)
+
+</details>
+
+---
+
 ## 단계별 과제
 
 | 항목 | 문서 링크 |
