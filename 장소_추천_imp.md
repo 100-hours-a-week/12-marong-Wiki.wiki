@@ -1,6 +1,6 @@
 ## Architecture
 
-<img width="600" height="600" alt="461369318-f5e8871a-8a31-40b8-b6d5-7714946e1891" src="https://github.com/user-attachments/assets/88fa8c2f-8805-41d7-af6a-eb92a15e28aa" />
+<img width="900" height="600" alt="461369318-f5e8871a-8a31-40b8-b6d5-7714946e1891" src="https://github.com/user-attachments/assets/88fa8c2f-8805-41d7-af6a-eb92a15e28aa" />
 
 ---
 ## Improvments
