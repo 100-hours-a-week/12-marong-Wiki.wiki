@@ -61,6 +61,9 @@
 </details>
 
 ---
+## 최종 flow
+<img width="800" height="600" alt="피드 아키텍처 drawio" src="https://github.com/user-attachments/assets/a723740c-54fc-4532-baef-0926ba53ca15" />
+
 
 ## 결과
 | 비교 항목 | Before | After |
