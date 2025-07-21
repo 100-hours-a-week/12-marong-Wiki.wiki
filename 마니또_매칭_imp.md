@@ -61,6 +61,8 @@
 |3 | 매칭 시뮬레이션 실행 및 적용 |
 
 </details>
+<img width="920" height="252" alt="매칭 플로우 drawio" src="https://github.com/user-attachments/assets/3bec930d-1b0c-48b5-b064-50233bcf69df" />
+
 
 ## 결과
 | 비교 항목 | Before | After |
