@@ -234,7 +234,6 @@ for idx, row in df_reviews.iterrows():
         
 print(f"업데이트 문서 수: {updated_count}")           
 ```
-...(중략)
 
 ```
 delete_count = 0
