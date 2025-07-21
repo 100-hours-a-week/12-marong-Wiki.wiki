@@ -1,5 +1,4 @@
 # Record
-### imporve
 
 - [dev](dev_imp)
 - [환경](환경_imp)
@@ -9,18 +8,6 @@
 - [mbti 추적](mbti_추적_imp)
 - [유저](유저_imp)
 - [UI/UX](UI/UX_imp)
-
-### trouble shooting
-
-- [dev](dev_ts)
-- [환경](환경_ts)
-- [미션](미션_ts)
-- [마니또 매칭](마니또_매칭_ts)
-- [장소 추천](장소_추천_ts)
-- [mbti 추적](mbti_추적_ts)
-- [유저](유저_ts)
-- [UI/UX](UI/UX_ts)
-
 
 ---
 # Rules
