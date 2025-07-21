@@ -7,6 +7,8 @@
 - 기존 구조: 과거 매칭 기록 기반의 단방향 매칭
 - 매칭 방향: 마니또 → 마니띠 (단방향)
 
+---
+
 <details>
 <summary><b>문제 1. 단방향 매칭 → 순환구조 매칭<b></summary>
 
@@ -66,6 +68,10 @@
 |3 | 매칭 시뮬레이션 실행 및 적용 |
 
 </details>
+
+---
+
+
 <img width="920" height="252" alt="매칭 플로우 drawio" src="https://github.com/user-attachments/assets/3bec930d-1b0c-48b5-b064-50233bcf69df" />
 
 
