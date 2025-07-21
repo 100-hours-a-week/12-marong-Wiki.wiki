@@ -40,7 +40,6 @@
 
   - [장소 추천 프로그램 속도 저하 문제](장소-추천-프로그램-속도-저하-문제)
   - [Chroma DB HTTPClient 방식 연결](Chroma-DB-HTTPClient)
-  - [멀티스레딩 관련 트러블 슈팅](멀티스레딩-트러블-슈팅)
   - [.env 경로 설정 트러블 슈팅](환경변수-트러블-슈팅)
   - [Chroma DB Nohup 방식 실행](Chroma-DB-Nohup)
 
@@ -49,7 +48,14 @@
 <details>
 <summary><b>V2</b></summary>
 
-  - [Chroma DB INSERT, SELECT 인자 관련 트러블 슈팅](Chroma-DB-트러블-슈팅)
+  - [멀티스레딩 관련 트러블 슈팅](멀티스레딩-트러블-슈팅)
+
+</details>
+
+<details>
+<summary><b>V3</b></summary>
+
+  - [Chroma DB add 관련 트러블 슈팅](Chroma-DB-트러블-슈팅)
 
 </details>
 
