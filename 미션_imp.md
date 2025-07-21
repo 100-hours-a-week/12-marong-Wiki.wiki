@@ -38,7 +38,6 @@
 <details>
 <summary><b>V1</b></summary>
 
-  - [DB 커넥션 풀 문제 해결](Connection-Pool-문제해결)
   - [tokenizer, peftmodel 설정 트러블 슈팅](tokenizer-peftmodel-설정-트러블슈팅)
 
 
