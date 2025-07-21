@@ -2,33 +2,13 @@
 > 멀티 스레딩 적용을 통한 장소 추천 속도 최적화
 
 ```
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor
 
-def run_batch_recommendation():
-    start_time = datetime.now()
-    print(f"[START] 장소 추천 실행 시작: {start_time.strftime('%Y-%m-%d %H:%M:%S')}")
-
-    db = SessionLocal()
-    try:
-        pairs = db.query(Manittos).filter(Manittos.week == week_index).all()
-    finally:
-        db.close()
-        
-    with ThreadPoolExecutor(max_workers=3) as executor:
-        futures = [
-            executor.submit(process_pair, pair, week_index, chroma_client, embedding_model, mbti_model)
-            for pair in pairs
-        ]
-
-        for future in as_completed(futures):
-            try:
-                future.result()
-            except Exception as e:
-                logger.error(f"[ERROR] 추천 처리 실패: {e}")
-
-    end_time = datetime.now()
-    elapsed = end_time - start_time
-    print(f"[END] 장소 추천 실행 완료: {end_time.strftime('%Y-%m-%d %H:%M:%S')} (총 소요 시간: {elapsed})")
+with ThreadPoolExecutor(max_workers=3) as executor:
+    futures = [
+        executor.submit(process_pair, pair, week_index, chroma_client, embedding_model, mbti_model)
+        for pair in pairs
+    ]
 ```
 **ThreadPoolExecutor**를 통해 스레드의 개수를 3으로 정하고 멀티스레딩
 max_worker 값 | 평균 응답 시간 (ms) | 안정성 | 비고
